@@ -49,6 +49,27 @@ let searchQuery = '';
 let nextId = 26;
 let editingId = null;
 
+// ========== API ==========
+
+var API_BASE = window.location.origin;
+
+function getToken() { return localStorage.getItem('piedraycarbon_token'); }
+function setToken(t) { if (t) localStorage.setItem('piedraycarbon_token', t); else localStorage.removeItem('piedraycarbon_token'); }
+
+function apiFetch(method, path, body) {
+  var opts = {
+    method: method,
+    headers: { 'Content-Type': 'application/json' },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  var token = getToken();
+  if (token) opts.headers['Authorization'] = 'Bearer ' + token;
+  return fetch(API_BASE + path, opts).then(function (r) {
+    if (!r.ok) return Promise.reject(new Error(r.status));
+    return r.json();
+  });
+}
+
 // ========== INDEXED DB ==========
 
 function idbOpen() {
@@ -103,31 +124,45 @@ let galleryData = [];
 let galleryNextId = 7;
 
 function loadGallery() {
-  return idbGet('gallery').then(function (data) {
+  return apiFetch('GET', '/api/gallery').then(function (data) {
     if (data && Array.isArray(data) && data.length > 0) {
       galleryData = data;
-    } else {
-      var stored = localStorage.getItem(GALLERY_KEY);
-      if (stored) {
-        try {
-          var parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            galleryData = parsed;
-            localStorage.removeItem(GALLERY_KEY);
-            return saveGallery();
-          }
-        } catch (e) {}
-      }
-      galleryData = JSON.parse(JSON.stringify(INITIAL_GALLERY));
+      var maxId = galleryData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
+      galleryNextId = maxId + 1;
+      return saveGallery();
     }
-    var maxId = galleryData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
-    galleryNextId = maxId + 1;
-    return saveGallery();
+    throw new Error('invalid');
+  }).catch(function () {
+    return idbGet('gallery').then(function (data) {
+      if (data && Array.isArray(data) && data.length > 0) {
+        galleryData = data;
+      } else {
+        var stored = localStorage.getItem(GALLERY_KEY);
+        if (stored) {
+          try {
+            var parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              galleryData = parsed;
+              localStorage.removeItem(GALLERY_KEY);
+              return saveGallery();
+            }
+          } catch (e) {}
+        }
+        galleryData = JSON.parse(JSON.stringify(INITIAL_GALLERY));
+      }
+      var maxId = galleryData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
+      galleryNextId = maxId + 1;
+      return saveGallery();
+    });
   });
 }
 
 function saveGallery() {
-  return idbPut('gallery', galleryData).catch(function () {
+  return idbPut('gallery', galleryData).then(function () {
+    if (getToken()) {
+      return apiFetch('PUT', '/api/gallery', galleryData).catch(function () {});
+    }
+  }).catch(function () {
     showToast('Error al guardar la galería', 'error', 5000);
   });
 }
@@ -162,31 +197,45 @@ let teamData = [];
 let teamNextId = 5;
 
 function loadTeam() {
-  return idbGet('team').then(function (data) {
+  return apiFetch('GET', '/api/team').then(function (data) {
     if (data && Array.isArray(data) && data.length > 0) {
       teamData = data;
-    } else {
-      var stored = localStorage.getItem(TEAM_KEY);
-      if (stored) {
-        try {
-          var parsed = JSON.parse(stored);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            teamData = parsed;
-            localStorage.removeItem(TEAM_KEY);
-            return saveTeam();
-          }
-        } catch (e) {}
-      }
-      teamData = JSON.parse(JSON.stringify(INITIAL_TEAM));
+      var maxId = teamData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
+      teamNextId = maxId + 1;
+      return saveTeam();
     }
-    var maxId = teamData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
-    teamNextId = maxId + 1;
-    return saveTeam();
+    throw new Error('invalid');
+  }).catch(function () {
+    return idbGet('team').then(function (data) {
+      if (data && Array.isArray(data) && data.length > 0) {
+        teamData = data;
+      } else {
+        var stored = localStorage.getItem(TEAM_KEY);
+        if (stored) {
+          try {
+            var parsed = JSON.parse(stored);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              teamData = parsed;
+              localStorage.removeItem(TEAM_KEY);
+              return saveTeam();
+            }
+          } catch (e) {}
+        }
+        teamData = JSON.parse(JSON.stringify(INITIAL_TEAM));
+      }
+      var maxId = teamData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
+      teamNextId = maxId + 1;
+      return saveTeam();
+    });
   });
 }
 
 function saveTeam() {
-  return idbPut('team', teamData).catch(function () {
+  return idbPut('team', teamData).then(function () {
+    if (getToken()) {
+      return apiFetch('PUT', '/api/team', teamData).catch(function () {});
+    }
+  }).catch(function () {
     showToast('Error al guardar el equipo', 'error', 5000);
   });
 }
@@ -240,36 +289,51 @@ function compressImage(dataUrl, maxW) {
 // ========== DATA PERSISTENCE ==========
 
 function loadMenu() {
-  const stored = localStorage.getItem(STORAGE_KEY);
-  if (stored) {
-    try {
-      var parsed = JSON.parse(stored);
-      if (validateMenuData(parsed)) {
-        menuData = parsed;
-        var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
-        nextId = maxId + 1;
-        return;
-      } else {
-        console.warn('Datos corruptos detectados, cargando menú inicial');
-        showToast('Los datos del menú estaban corruptos. Se ha restaurado el menú inicial.', 'warning');
-      }
-    } catch (e) {
-      console.warn('Error al parsear menú:', e);
-      showToast('Error al cargar los datos. Se ha restaurado el menú inicial.', 'warning');
+  return apiFetch('GET', '/api/menu').then(function (data) {
+    if (data && Array.isArray(data) && data.length > 0) {
+      menuData = data;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
+      nextId = maxId + 1;
+      return;
     }
-  }
-  menuData = JSON.parse(JSON.stringify(INITIAL_MENU));
-  saveMenu();
+    throw new Error('invalid');
+  }).catch(function () {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      try {
+        var parsed = JSON.parse(stored);
+        if (validateMenuData(parsed)) {
+          menuData = parsed;
+          var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
+          nextId = maxId + 1;
+          return;
+        } else {
+          console.warn('Datos corruptos detectados, cargando menú inicial');
+          showToast('Los datos del menú estaban corruptos. Se ha restaurado el menú inicial.', 'warning');
+        }
+      } catch (e) {
+        console.warn('Error al parsear menú:', e);
+        showToast('Error al cargar los datos. Se ha restaurado el menú inicial.', 'warning');
+      }
+    }
+    menuData = JSON.parse(JSON.stringify(INITIAL_MENU));
+    return saveMenu();
+  });
 }
 
 function saveMenu() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
+  if (getToken()) {
+    return apiFetch('PUT', '/api/menu', menuData).catch(function () {});
+  }
+  return Promise.resolve();
 }
 
 function resetMenu() {
   menuData = JSON.parse(JSON.stringify(INITIAL_MENU));
   nextId = 26;
-  saveMenu();
+  return saveMenu();
 }
 
 // ========== THEME ==========
@@ -289,19 +353,32 @@ function toggleTheme() {
 // ========== CONFIG ==========
 
 function loadConfig() {
-  const stored = localStorage.getItem(CONFIG_KEY);
-  if (stored) {
-    try {
-      CONFIG = JSON.parse(stored);
+  return apiFetch('GET', '/api/config').then(function (data) {
+    if (data && data.phone) {
+      CONFIG = data;
+      localStorage.setItem(CONFIG_KEY, JSON.stringify(data));
       return;
-    } catch (e) { /* fall through */ }
-  }
-  CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-  saveConfig();
+    }
+    throw new Error('invalid');
+  }).catch(function () {
+    const stored = localStorage.getItem(CONFIG_KEY);
+    if (stored) {
+      try {
+        CONFIG = JSON.parse(stored);
+        return;
+      } catch (e) {}
+    }
+    CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    return saveConfig();
+  });
 }
 
 function saveConfig() {
   localStorage.setItem(CONFIG_KEY, JSON.stringify(CONFIG));
+  if (getToken()) {
+    return apiFetch('PUT', '/api/config', CONFIG).catch(function () {});
+  }
+  return Promise.resolve();
 }
 
 function getPhone() { return CONFIG.phone || DEFAULT_CONFIG.phone; }
@@ -382,6 +459,12 @@ function getStoredPassword() {
 
 function setStoredPassword(pass) {
   localStorage.setItem(AUTH_KEY, pass);
+}
+
+function clearPassFields() {
+  document.getElementById('settingsCurrentPass').value = '';
+  document.getElementById('settingsNewPass').value = '';
+  document.getElementById('settingsConfirmPass').value = '';
 }
 
 // ========== TOAST NOTIFICATIONS ==========
@@ -619,16 +702,18 @@ function setupAdmin() {
   var passInput = document.getElementById('adminPass');
 
   loginBtn.addEventListener('click', function () {
-    if (passInput.value === getStoredPassword()) {
-      document.getElementById('adminLogin').style.display = 'none';
-      document.getElementById('adminPanel').style.display = 'block';
-      renderAdminTable();
-      showToast('Sesión iniciada', 'success');
-    } else {
-      showToast('Contraseña incorrecta', 'error');
-      passInput.value = '';
-      passInput.focus();
-    }
+    apiFetch('POST', '/api/auth/login', { password: passInput.value }).then(function (res) {
+      setToken(res.token);
+      showAdminPanel();
+    }).catch(function () {
+      if (passInput.value === getStoredPassword()) {
+        showAdminPanel();
+      } else {
+        showToast('Contraseña incorrecta', 'error');
+        passInput.value = '';
+        passInput.focus();
+      }
+    });
   });
 
   passInput.addEventListener('keydown', function (e) {
@@ -644,11 +729,12 @@ function setupAdmin() {
     var confirmed = showConfirm('Restaurar Menú', '¿Estás seguro? Se perderán todos los cambios realizados.');
     confirmed.then(function (ok) {
       if (ok) {
-        resetMenu();
-        renderAdminTable();
-        renderFilters();
-        renderMenu();
-        showToast('Menú restaurado a valores iniciales', 'success');
+        resetMenu().then(function () {
+          renderAdminTable();
+          renderFilters();
+          renderMenu();
+          showToast('Menú restaurado a valores iniciales', 'success');
+        });
       }
     });
   });
@@ -660,6 +746,7 @@ function setupAdmin() {
   document.getElementById('importFileInput').addEventListener('change', importJSON);
 
   document.getElementById('adminLogoutBtn').addEventListener('click', function () {
+    setToken(null);
     document.getElementById('adminLogin').style.display = 'block';
     document.getElementById('adminPanel').style.display = 'none';
     document.getElementById('adminPass').value = '';
@@ -670,6 +757,13 @@ function setupAdmin() {
   setupSettingsForm();
   setupAdminGallery();
   setupAdminTeam();
+}
+
+function showAdminPanel() {
+  document.getElementById('adminLogin').style.display = 'none';
+  document.getElementById('adminPanel').style.display = 'block';
+  renderAdminTable();
+  showToast('Sesión iniciada', 'success');
 }
 
 function renderAdminTable() {
@@ -701,11 +795,12 @@ function renderAdminTable() {
       confirmed.then(function (ok) {
         if (ok) {
           menuData = menuData.filter(function (d) { return d.id !== id; });
-          saveMenu();
-          renderAdminTable();
-          renderFilters();
-          renderMenu();
-          showToast('"' + dish.name + '" eliminado', 'error');
+          saveMenu().then(function () {
+            renderAdminTable();
+            renderFilters();
+            renderMenu();
+            showToast('"' + dish.name + '" eliminado', 'error');
+          });
         }
       });
     });
@@ -807,11 +902,9 @@ function saveAdminForm(id) {
       dish.ingredients = ingredients;
       dish.price = price;
       if (image) dish.image = image;
-      saveMenu();
-      showToast('"' + name + '" actualizado', 'success');
     }
   } else {
-    var newDish = {
+    menuData.push({
       id: nextId++,
       name: name,
       category: category,
@@ -819,16 +912,15 @@ function saveAdminForm(id) {
       ingredients: ingredients,
       price: price,
       image: image || 'images/' + name.toLowerCase().replace(/\s+/g, '_') + '.svg'
-    };
-    menuData.push(newDish);
-    saveMenu();
-    showToast('"' + name + '" agregado al menú', 'success');
+    });
   }
-
-  closeAdminForm();
-  renderAdminTable();
-  renderFilters();
-  renderMenu();
+  saveMenu().then(function () {
+    closeAdminForm();
+    renderAdminTable();
+    renderFilters();
+    renderMenu();
+    showToast('"' + name + '" ' + (id ? 'actualizado' : 'agregado al menú'), 'success');
+  });
 }
 
 // ========== EXPORT / IMPORT ==========
@@ -858,11 +950,12 @@ function importJSON(e) {
           menuData = data;
           var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
           nextId = maxId + 1;
-          saveMenu();
-          renderAdminTable();
-          renderFilters();
-          renderMenu();
-          showToast('Menú importado correctamente (' + data.length + ' platos)', 'success');
+          saveMenu().then(function () {
+            renderAdminTable();
+            renderFilters();
+            renderMenu();
+            showToast('Menú importado correctamente (' + data.length + ' platos)', 'success');
+          });
         }
       });
     } catch (err) {
@@ -1022,9 +1115,10 @@ function setupSettingsForm() {
     CONFIG.address = addr || DEFAULT_CONFIG.address;
     CONFIG.mapsUrl = maps || DEFAULT_CONFIG.mapsUrl;
 
-    saveConfig();
-    applyConfig();
-    showToast('Configuración guardada correctamente', 'success');
+    saveConfig().then(function () {
+      applyConfig();
+      showToast('Configuración guardada correctamente', 'success');
+    });
   });
 
   document.getElementById('settingsChangePassBtn').addEventListener('click', function () {
@@ -1033,16 +1127,20 @@ function setupSettingsForm() {
     var confirm = document.getElementById('settingsConfirmPass').value;
 
     if (!current) { showToast('Ingrese la contraseña actual', 'error'); return; }
-    if (current !== getStoredPassword()) { showToast('La contraseña actual es incorrecta', 'error'); return; }
     if (!newPass) { showToast('Ingrese la nueva contraseña', 'error'); return; }
     if (newPass.length < 6) { showToast('La nueva contraseña debe tener al menos 6 caracteres', 'error'); return; }
     if (newPass !== confirm) { showToast('Las contraseñas no coinciden', 'error'); return; }
 
-    setStoredPassword(newPass);
-    document.getElementById('settingsCurrentPass').value = '';
-    document.getElementById('settingsNewPass').value = '';
-    document.getElementById('settingsConfirmPass').value = '';
-    showToast('Contraseña cambiada correctamente', 'success');
+    apiFetch('POST', '/api/auth/change-password', { currentPassword: current, newPassword: newPass }).then(function () {
+      setStoredPassword(newPass);
+      clearPassFields();
+      showToast('Contraseña cambiada correctamente', 'success');
+    }).catch(function () {
+      if (current !== getStoredPassword()) { showToast('La contraseña actual es incorrecta', 'error'); return; }
+      setStoredPassword(newPass);
+      clearPassFields();
+      showToast('Contraseña cambiada correctamente (solo local)', 'success');
+    });
   });
 }
 
@@ -1328,9 +1426,7 @@ function setupMobileNav() {
 
 document.addEventListener('DOMContentLoaded', function () {
   loadTheme();
-  loadConfig();
-  loadMenu();
-  Promise.all([loadGallery(), loadTeam()]).then(function () {
+  Promise.all([loadConfig(), loadMenu(), loadGallery(), loadTeam()]).then(function () {
     applyConfig();
 
     if ('serviceWorker' in navigator) {
