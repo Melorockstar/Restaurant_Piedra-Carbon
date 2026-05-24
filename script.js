@@ -695,6 +695,11 @@ function openAdminForm(id) {
     '<div class="form-group"><label>Ingredientes (separados por coma)</label><input type="text" id="formIngredients" value="' + (dish ? escapeHtml(ingredientStr) : '') + '" placeholder="Ej: Carne, Queso, Tomate" /></div>' +
     '<div class="form-group"><label>Precio ($)</label><input type="number" id="formPrice" value="' + (dish ? dish.price : '') + '" min="0" required /></div>' +
     '<div class="form-group"><label>URL de imagen (opcional)</label><input type="text" id="formImage" value="' + (dish ? escapeHtml(dish.image) : '') + '" placeholder="Dejar vacío para usar imagen por defecto" /></div>' +
+    '<div class="form-group">' +
+    '<label>O subir archivo</label>' +
+    '<input type="file" id="formFileUpload" accept="image/*" />' +
+    '<div class="upload-preview" id="formImagePreview"><div class="upload-preview-placeholder">Vista previa</div></div>' +
+    '</div>' +
     '<div class="form-actions">' +
     '<button class="btn btn-primary" id="formSaveBtn">' + (isEdit ? 'Guardar Cambios' : 'Agregar Plato') + '</button>' +
     '<button class="btn btn-outline admin-form-close">Cancelar</button>' +
@@ -705,6 +710,27 @@ function openAdminForm(id) {
 
   document.getElementById('formSaveBtn').addEventListener('click', function () {
     saveAdminForm(id);
+  });
+
+  var fileInput = document.getElementById('formFileUpload');
+  var urlInput = document.getElementById('formImage');
+  var preview = document.getElementById('formImagePreview');
+
+  if (dish && dish.image && dish.image.indexOf('data:') === 0) {
+    preview.classList.add('has-image');
+    preview.innerHTML = '<img src="' + escapeHtml(dish.image) + '" alt="Preview" />';
+  }
+
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files && fileInput.files[0]) {
+      fileToBase64(fileInput.files[0]).then(function (dataUrl) {
+        return compressImage(dataUrl);
+      }).then(function (compressed) {
+        urlInput.value = compressed;
+        preview.classList.add('has-image');
+        preview.innerHTML = '<img src="' + compressed + '" alt="Preview" />';
+      });
+    }
   });
 
   modal.querySelectorAll('.admin-form-close').forEach(function (btn) {
