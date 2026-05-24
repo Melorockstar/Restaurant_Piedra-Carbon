@@ -54,11 +54,20 @@ function loadMenu() {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) {
     try {
-      menuData = JSON.parse(stored);
-      const maxId = menuData.reduce((max, d) => Math.max(max, d.id || 0), 0);
-      nextId = maxId + 1;
-      return;
-    } catch (e) { /* fall through */ }
+      var parsed = JSON.parse(stored);
+      if (validateMenuData(parsed)) {
+        menuData = parsed;
+        var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
+        nextId = maxId + 1;
+        return;
+      } else {
+        console.warn('Datos corruptos detectados, cargando menú inicial');
+        showToast('Los datos del menú estaban corruptos. Se ha restaurado el menú inicial.', 'warning');
+      }
+    } catch (e) {
+      console.warn('Error al parsear menú:', e);
+      showToast('Error al cargar los datos. Se ha restaurado el menú inicial.', 'warning');
+    }
   }
   menuData = JSON.parse(JSON.stringify(INITIAL_MENU));
   saveMenu();
@@ -146,6 +155,34 @@ function applyConfig() {
   }
 
   if (typeof renderMenu === 'function') renderMenu();
+}
+
+// ========== GLOBAL ERROR HANDLER ==========
+
+window.addEventListener('error', function (e) {
+  console.error('Error capturado:', e.message);
+  showToast('Ocurrió un error inesperado. La aplicación continúa funcionando.', 'error', 5000);
+  return false;
+});
+
+window.addEventListener('unhandledrejection', function (e) {
+  console.error('Promesa rechazada:', e.reason);
+  return false;
+});
+
+// ========== DATA INTEGRITY VALIDATION ==========
+
+function validateMenuData(data) {
+  if (!Array.isArray(data)) return false;
+  for (var i = 0; i < data.length; i++) {
+    var d = data[i];
+    if (!d || typeof d !== 'object') return false;
+    if (!d.id || typeof d.name !== 'string' || !d.name) return false;
+    if (typeof d.price !== 'number' || d.price < 0) return false;
+    if (!d.category || !d.description) return false;
+    if (!Array.isArray(d.ingredients) || d.ingredients.length === 0) return false;
+  }
+  return true;
 }
 
 // ========== TOAST NOTIFICATIONS ==========
@@ -285,8 +322,8 @@ function renderMenu() {
       '<div class="card-footer">' +
       '<span class="card-price">' + dish.price.toLocaleString('es-AR') + '</span>' +
       '<div class="card-order-buttons">' +
-      '<a href="https://wa.me/' + getPhone() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order" onclick="event.stopPropagation()"><i class="fab fa-whatsapp"></i></a>' +
-      '<a href="https://t.me/' + getTelegramUser() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order btn-order-telegram" onclick="event.stopPropagation()"><i class="fab fa-telegram"></i></a>' +
+      '<a href="https://wa.me/' + getPhone() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" rel="noopener noreferrer" class="btn-order" onclick="event.stopPropagation()"><i class="fab fa-whatsapp"></i></a>' +
+      '<a href="https://t.me/' + getTelegramUser() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" rel="noopener noreferrer" class="btn-order btn-order-telegram" onclick="event.stopPropagation()"><i class="fab fa-telegram"></i></a>' +
       '</div></div></div></div>';
   }).join('');
 
@@ -323,7 +360,7 @@ function renderSearch() {
     timer = setTimeout(function () {
       searchQuery = input.value.trim();
       renderMenu();
-    }, 250);
+    }, 150);
   });
 }
 
@@ -334,6 +371,9 @@ function openModal(id) {
   if (!dish) return;
   var modal = document.getElementById('dishModal');
   var body = document.getElementById('modalBody');
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', 'Detalles de ' + dish.name);
   body.innerHTML =
     '<img class="modal-image" src="' + dish.image + '" alt="' + escapeHtml(dish.name) + '" onerror="this.outerHTML=\'<div class=modal-image-placeholder>' + escapeHtml(dish.name.charAt(0)) + '</div>\'" />' +
     '<div class="modal-info">' +
@@ -346,11 +386,15 @@ function openModal(id) {
     '<div class="modal-footer">' +
     '<span class="card-price">' + dish.price.toLocaleString('es-AR') + '</span>' +
     '<div class="modal-order-buttons">' +
-    '<a href="https://wa.me/' + getPhone() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order"><i class="fab fa-whatsapp"></i> WhatsApp</a>' +
-    '<a href="https://t.me/' + getTelegramUser() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order btn-order-telegram"><i class="fab fa-telegram"></i> Telegram</a>' +
+    '<a href="https://wa.me/' + getPhone() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" rel="noopener noreferrer" class="btn-order"><i class="fab fa-whatsapp"></i> WhatsApp</a>' +
+    '<a href="https://t.me/' + getTelegramUser() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" rel="noopener noreferrer" class="btn-order btn-order-telegram"><i class="fab fa-telegram"></i> Telegram</a>' +
     '</div></div></div>';
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
+  setTimeout(function () {
+    var closeBtn = document.getElementById('modalClose');
+    if (closeBtn) closeBtn.focus();
+  }, 100);
 }
 
 function closeModal() {
@@ -774,6 +818,14 @@ document.addEventListener('DOMContentLoaded', function () {
   loadConfig();
   loadMenu();
   applyConfig();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      console.log('SW registrado:', reg.scope);
+    }).catch(function (err) {
+      console.warn('SW error:', err);
+    });
+  }
   document.getElementById('themeToggle').addEventListener('click', function () {
     toggleTheme();
     showToast('Tema cambiado a ' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'oscuro' : 'claro'), 'success', 2000);

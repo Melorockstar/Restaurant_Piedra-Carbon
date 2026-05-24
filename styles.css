@@ -69,6 +69,60 @@
   --hero-bg: radial-gradient(ellipse at center, rgba(184, 134, 11, 0.06) 0%, transparent 70%), radial-gradient(ellipse at 20% 50%, rgba(184, 134, 11, 0.03) 0%, transparent 50%), linear-gradient(135deg, #fafaf9 0%, #f5f0e8 50%, #fafaf9 100%);
 }
 
+/* Skip Link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 10000;
+  padding: 12px 24px;
+  background: var(--color-primary);
+  color: #0f0f0f;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: 0 0 8px 8px;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Noscript */
+.noscript-banner {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 99999;
+  padding: 16px 24px;
+  background: var(--color-danger, #ef4444);
+  color: #fff;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* Focus visible for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-height);
@@ -764,11 +818,12 @@ body {
   border-radius: var(--radius);
   overflow: hidden;
   border: 1px solid var(--color-border);
-  transition: all 0.3s;
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   animation: fadeInUp 0.4s ease;
+  will-change: transform;
 }
 
 .menu-card:hover {
@@ -945,6 +1000,7 @@ body {
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow);
   animation: modalIn 0.3s ease;
+  will-change: transform, opacity;
 }
 
 @keyframes modalIn {
@@ -1230,6 +1286,11 @@ body {
 .admin-tab:hover:not(.active) {
   background: var(--color-surface-hover);
   color: var(--color-text);
+}
+
+.admin-tab:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 /* Settings Panel */
