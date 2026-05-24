@@ -1383,6 +1383,12 @@ body {
   margin-top: 24px;
 }
 
+.settings-divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: 32px 0;
+}
+
 /* Contact */
 .contact-grid {
   display: grid;

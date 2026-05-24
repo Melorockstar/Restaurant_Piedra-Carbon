@@ -29,7 +29,8 @@ const INITIAL_MENU = [
 const STORAGE_KEY = 'piedraycarbon_menu';
 const THEME_KEY = 'piedraycarbon_theme';
 const CONFIG_KEY = 'piedraycarbon_config';
-const ADMIN_PASSWORD = 'admin123';
+const AUTH_KEY = 'piedraycarbon_auth';
+const DEFAULT_PASSWORD = 'admin123';
 
 const DEFAULT_CONFIG = {
   phone: '1234567890',
@@ -183,6 +184,16 @@ function validateMenuData(data) {
     if (!Array.isArray(d.ingredients) || d.ingredients.length === 0) return false;
   }
   return true;
+}
+
+// ========== AUTH ==========
+
+function getStoredPassword() {
+  return localStorage.getItem(AUTH_KEY) || DEFAULT_PASSWORD;
+}
+
+function setStoredPassword(pass) {
+  localStorage.setItem(AUTH_KEY, pass);
 }
 
 // ========== TOAST NOTIFICATIONS ==========
@@ -420,7 +431,7 @@ function setupAdmin() {
   var passInput = document.getElementById('adminPass');
 
   loginBtn.addEventListener('click', function () {
-    if (passInput.value === ADMIN_PASSWORD) {
+    if (passInput.value === getStoredPassword()) {
       document.getElementById('adminLogin').style.display = 'none';
       document.getElementById('adminPanel').style.display = 'block';
       renderAdminTable();
@@ -793,6 +804,24 @@ function setupSettingsForm() {
     saveConfig();
     applyConfig();
     showToast('Configuración guardada correctamente', 'success');
+  });
+
+  document.getElementById('settingsChangePassBtn').addEventListener('click', function () {
+    var current = document.getElementById('settingsCurrentPass').value;
+    var newPass = document.getElementById('settingsNewPass').value;
+    var confirm = document.getElementById('settingsConfirmPass').value;
+
+    if (!current) { showToast('Ingrese la contraseña actual', 'error'); return; }
+    if (current !== getStoredPassword()) { showToast('La contraseña actual es incorrecta', 'error'); return; }
+    if (!newPass) { showToast('Ingrese la nueva contraseña', 'error'); return; }
+    if (newPass.length < 6) { showToast('La nueva contraseña debe tener al menos 6 caracteres', 'error'); return; }
+    if (newPass !== confirm) { showToast('Las contraseñas no coinciden', 'error'); return; }
+
+    setStoredPassword(newPass);
+    document.getElementById('settingsCurrentPass').value = '';
+    document.getElementById('settingsNewPass').value = '';
+    document.getElementById('settingsConfirmPass').value = '';
+    showToast('Contraseña cambiada correctamente', 'success');
   });
 }
 

@@ -314,7 +314,6 @@
             <input type="password" id="adminPass" placeholder="Contraseña" />
             <button class="btn btn-primary" id="adminLoginBtn">Ingresar</button>
           </div>
-          <p class="admin-hint">Contraseña por defecto: <strong>admin123</strong></p>
         </div>
       </div>
 
@@ -375,6 +374,25 @@
             </div>
             <div class="form-actions">
               <button class="btn btn-primary" id="settingsSaveBtn"><i class="fas fa-save"></i> Guardar Configuración</button>
+            </div>
+
+            <hr class="settings-divider" />
+
+            <h3 style="margin-bottom:20px">Cambiar Contraseña de Admin</h3>
+            <div class="form-group">
+              <label>Contraseña actual</label>
+              <input type="password" id="settingsCurrentPass" placeholder="Ingrese la contraseña actual" />
+            </div>
+            <div class="form-group">
+              <label>Nueva contraseña</label>
+              <input type="password" id="settingsNewPass" placeholder="Mínimo 6 caracteres" />
+            </div>
+            <div class="form-group">
+              <label>Confirmar nueva contraseña</label>
+              <input type="password" id="settingsConfirmPass" placeholder="Repita la nueva contraseña" />
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-outline" id="settingsChangePassBtn"><i class="fas fa-key"></i> Cambiar Contraseña</button>
             </div>
           </div>
         </div>
