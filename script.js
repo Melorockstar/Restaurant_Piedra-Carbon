@@ -83,7 +83,15 @@ function loadGallery() {
 }
 
 function saveGallery() {
-  localStorage.setItem(GALLERY_KEY, JSON.stringify(galleryData));
+  try {
+    localStorage.setItem(GALLERY_KEY, JSON.stringify(galleryData));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError' || e.code === 22) {
+      showToast('La imagen es demasiado grande o el almacenamiento está lleno. Usa imágenes más pequeñas.', 'error', 5000);
+    } else {
+      throw e;
+    }
+  }
 }
 
 function renderGallery() {
@@ -133,7 +141,15 @@ function loadTeam() {
 }
 
 function saveTeam() {
-  localStorage.setItem(TEAM_KEY, JSON.stringify(teamData));
+  try {
+    localStorage.setItem(TEAM_KEY, JSON.stringify(teamData));
+  } catch (e) {
+    if (e.name === 'QuotaExceededError' || e.code === 22) {
+      showToast('La imagen es demasiado grande o el almacenamiento está lleno. Usa imágenes más pequeñas.', 'error', 5000);
+    } else {
+      throw e;
+    }
+  }
 }
 
 function renderTeam() {
@@ -159,6 +175,26 @@ function fileToBase64(file) {
     reader.onload = function () { resolve(reader.result); };
     reader.onerror = function () { reject(new Error('Error al leer el archivo')); };
     reader.readAsDataURL(file);
+  });
+}
+
+function compressImage(dataUrl, maxW) {
+  maxW = maxW || 800;
+  return new Promise(function (resolve) {
+    var img = new Image();
+    img.onload = function () {
+      var w = img.width, h = img.height;
+      if (w <= maxW) { resolve(dataUrl); return; }
+      var ratio = maxW / w;
+      var c = document.createElement('canvas');
+      c.width = maxW;
+      c.height = h * ratio;
+      var ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL('image/jpeg', 0.7));
+    };
+    img.onerror = function () { resolve(dataUrl); };
+    img.src = dataUrl;
   });
 }
 
@@ -1032,9 +1068,11 @@ function editGalleryItem(id) {
   fileInput.addEventListener('change', function () {
     if (fileInput.files && fileInput.files[0]) {
       fileToBase64(fileInput.files[0]).then(function (dataUrl) {
-        urlInput.value = dataUrl;
+        return compressImage(dataUrl);
+      }).then(function (compressed) {
+        urlInput.value = compressed;
         preview.classList.add('has-image');
-        preview.innerHTML = '<img src="' + dataUrl + '" alt="Preview" />';
+        preview.innerHTML = '<img src="' + compressed + '" alt="Preview" />';
       });
     }
   });
@@ -1155,9 +1193,11 @@ function editTeamMember(id) {
   fileInput.addEventListener('change', function () {
     if (fileInput.files && fileInput.files[0]) {
       fileToBase64(fileInput.files[0]).then(function (dataUrl) {
-        urlInput.value = dataUrl;
+        return compressImage(dataUrl);
+      }).then(function (compressed) {
+        urlInput.value = compressed;
         preview.classList.add('has-image');
-        preview.innerHTML = '<img src="' + dataUrl + '" alt="Preview" />';
+        preview.innerHTML = '<img src="' + compressed + '" alt="Preview" />';
       });
     }
   });
