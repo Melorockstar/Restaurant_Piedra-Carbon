@@ -28,9 +28,18 @@ const INITIAL_MENU = [
 
 const STORAGE_KEY = 'piedraycarbon_menu';
 const THEME_KEY = 'piedraycarbon_theme';
+const CONFIG_KEY = 'piedraycarbon_config';
 const ADMIN_PASSWORD = 'admin123';
-const PHONE = '1234567890';
-const TELEGRAM_USER = 'piedraycarbon';
+
+const DEFAULT_CONFIG = {
+  phone: '1234567890',
+  telegramUser: 'piedraycarbon',
+  phoneDisplay: '+1 (234) 567-890',
+  address: 'Av. Principal 1234, Ciudad',
+  mapsUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3284.0168878894476!2d-58.38375908477044!3d-34.603738880459535!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4aa9f0a6da5edb%3A0x11bead4e234e558b!2sObelisco!5e0!3m2!1ses!2sar!4v1'
+};
+
+let CONFIG = {};
 
 let menuData = [];
 let currentCategory = 'all';
@@ -77,6 +86,66 @@ function toggleTheme() {
   const next = current === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   localStorage.setItem(THEME_KEY, next);
+}
+
+// ========== CONFIG ==========
+
+function loadConfig() {
+  const stored = localStorage.getItem(CONFIG_KEY);
+  if (stored) {
+    try {
+      CONFIG = JSON.parse(stored);
+      return;
+    } catch (e) { /* fall through */ }
+  }
+  CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  saveConfig();
+}
+
+function saveConfig() {
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(CONFIG));
+}
+
+function getPhone() { return CONFIG.phone || DEFAULT_CONFIG.phone; }
+
+function getTelegramUser() { return CONFIG.telegramUser || DEFAULT_CONFIG.telegramUser; }
+
+function applyConfig() {
+  var phone = getPhone();
+  var tg = getTelegramUser();
+
+  var heroWA = document.getElementById('heroWhatsApp');
+  if (heroWA) heroWA.href = 'https://wa.me/' + phone;
+
+  var contactPhone = document.getElementById('contactPhone');
+  if (contactPhone) {
+    contactPhone.href = 'tel:' + phone;
+    contactPhone.textContent = CONFIG.phoneDisplay || DEFAULT_CONFIG.phoneDisplay;
+  }
+
+  var contactWA = document.getElementById('contactWhatsApp');
+  if (contactWA) {
+    contactWA.href = 'https://wa.me/' + phone;
+    contactWA.textContent = CONFIG.phoneDisplay || DEFAULT_CONFIG.phoneDisplay;
+  }
+
+  var contactTG = document.getElementById('contactTelegram');
+  if (contactTG) {
+    contactTG.href = 'https://t.me/' + tg;
+    contactTG.textContent = '@' + tg;
+  }
+
+  var contactAddr = document.getElementById('contactAddress');
+  if (contactAddr) {
+    contactAddr.textContent = CONFIG.address || DEFAULT_CONFIG.address;
+  }
+
+  var contactMap = document.getElementById('contactMap');
+  if (contactMap) {
+    contactMap.src = CONFIG.mapsUrl || DEFAULT_CONFIG.mapsUrl;
+  }
+
+  if (typeof renderMenu === 'function') renderMenu();
 }
 
 // ========== TOAST NOTIFICATIONS ==========
@@ -216,8 +285,8 @@ function renderMenu() {
       '<div class="card-footer">' +
       '<span class="card-price">' + dish.price.toLocaleString('es-AR') + '</span>' +
       '<div class="card-order-buttons">' +
-      '<a href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order" onclick="event.stopPropagation()"><i class="fab fa-whatsapp"></i></a>' +
-      '<a href="https://t.me/' + TELEGRAM_USER + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order btn-order-telegram" onclick="event.stopPropagation()"><i class="fab fa-telegram"></i></a>' +
+      '<a href="https://wa.me/' + getPhone() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order" onclick="event.stopPropagation()"><i class="fab fa-whatsapp"></i></a>' +
+      '<a href="https://t.me/' + getTelegramUser() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order btn-order-telegram" onclick="event.stopPropagation()"><i class="fab fa-telegram"></i></a>' +
       '</div></div></div></div>';
   }).join('');
 
@@ -277,8 +346,8 @@ function openModal(id) {
     '<div class="modal-footer">' +
     '<span class="card-price">' + dish.price.toLocaleString('es-AR') + '</span>' +
     '<div class="modal-order-buttons">' +
-    '<a href="https://wa.me/' + PHONE + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order"><i class="fab fa-whatsapp"></i> WhatsApp</a>' +
-    '<a href="https://t.me/' + TELEGRAM_USER + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order btn-order-telegram"><i class="fab fa-telegram"></i> Telegram</a>' +
+    '<a href="https://wa.me/' + getPhone() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order"><i class="fab fa-whatsapp"></i> WhatsApp</a>' +
+    '<a href="https://t.me/' + getTelegramUser() + '?text=' + encodeURIComponent('Hola! Quiero encargar: ' + dish.name + ' ($' + dish.price.toLocaleString('es-AR') + ')') + '" target="_blank" class="btn-order btn-order-telegram"><i class="fab fa-telegram"></i> Telegram</a>' +
     '</div></div></div>';
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -353,6 +422,9 @@ function setupAdmin() {
     document.getElementById('adminPass').value = '';
     showToast('Sesión cerrada', 'warning');
   });
+
+  setupAdminTabs();
+  setupSettingsForm();
 }
 
 function renderAdminTable() {
@@ -530,6 +602,156 @@ function importJSON(e) {
   e.target.value = '';
 }
 
+// ========== DOWNLOAD MENU AS IMAGE ==========
+
+function setupDownloadMenu() {
+  var btn = document.getElementById('downloadMenuBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generando...';
+    downloadMenuAsImage();
+  });
+}
+
+function downloadMenuAsImage() {
+  var grid = document.getElementById('menuGrid');
+  if (!grid || grid.children.length === 0 || grid.querySelector('.empty-state')) {
+    showToast('No hay platos para descargar', 'warning');
+    var btn = document.getElementById('downloadMenuBtn');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-image"></i> Descargar Menú como Imagen'; }
+    return;
+  }
+
+  var originalOverflow = grid.style.overflow;
+  var originalHeight = grid.style.height;
+  grid.style.overflow = 'visible';
+  grid.style.height = 'auto';
+
+  var wrapper = document.createElement('div');
+  wrapper.style.cssText = 'padding:40px;background:var(--color-bg,#0f0f0f);font-family:Inter,sans-serif;width:800px';
+  wrapper.style.setProperty('background', '#0f0f0f', 'important');
+
+  var header = document.createElement('div');
+  header.style.cssText = 'text-align:center;margin-bottom:32px';
+  header.innerHTML = '<div style="font-family:Playfair Display,Georgia,serif;font-size:2rem;color:#d4a44a;margin-bottom:4px">Piedra <span style="color:#f5f5f0">&amp;</span> Carbón</div>' +
+    '<div style="font-size:0.75rem;color:#999;letter-spacing:3px;text-transform:uppercase">Menú</div>' +
+    '<div style="font-size:0.75rem;color:#666;margin-top:4px">' + new Date().toLocaleDateString('es-AR') + '</div>';
+  wrapper.appendChild(header);
+
+  var categories = getCategories();
+  categories.forEach(function (cat) {
+    var items = menuData.filter(function (d) { return d.category === cat; });
+    if (items.length === 0) return;
+
+    var catName = document.createElement('div');
+    catName.style.cssText = 'font-size:0.7rem;letter-spacing:2px;color:#d4a44a;text-transform:uppercase;font-weight:600;margin:20px 0 8px;padding-bottom:4px;border-bottom:1px solid #2a2a2a';
+    catName.textContent = cat;
+    wrapper.appendChild(catName);
+
+    items.forEach(function (dish) {
+      var row = document.createElement('div');
+      row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 0';
+      var left = document.createElement('div');
+      left.style.cssText = 'flex:1';
+      var name = document.createElement('div');
+      name.style.cssText = 'font-size:0.95rem;font-weight:600;color:#f5f5f0;font-family:Playfair Display,Georgia,serif';
+      name.textContent = dish.name;
+      left.appendChild(name);
+      var desc = document.createElement('div');
+      desc.style.cssText = 'font-size:0.78rem;color:#999;margin-top:2px';
+      desc.textContent = dish.description.substring(0, 80) + (dish.description.length > 80 ? '...' : '');
+      left.appendChild(desc);
+      row.appendChild(left);
+      var price = document.createElement('div');
+      price.style.cssText = 'font-size:1.1rem;font-weight:700;color:#d4a44a;font-family:Playfair Display,Georgia,serif;margin-left:16px;white-space:nowrap';
+      price.textContent = '$' + dish.price.toLocaleString('es-AR');
+      row.appendChild(price);
+      wrapper.appendChild(row);
+    });
+  });
+
+  var footer = document.createElement('div');
+  footer.style.cssText = 'text-align:center;margin-top:32px;font-size:0.75rem;color:#666';
+  footer.textContent = 'Pedidos por WhatsApp + ' + getPhone() + ' | Telegram @' + getTelegramUser();
+  wrapper.appendChild(footer);
+
+  document.body.appendChild(wrapper);
+
+  html2canvas(wrapper, {
+    scale: 2,
+    useCORS: true,
+    backgroundColor: '#0f0f0f',
+    width: 800,
+    windowWidth: 800
+  }).then(function (canvas) {
+    var link = document.createElement('a');
+    link.download = 'menu_piedraycarbon.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    wrapper.remove();
+    grid.style.overflow = originalOverflow;
+    grid.style.height = originalHeight;
+    var btn = document.getElementById('downloadMenuBtn');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-image"></i> Descargar Menú como Imagen'; }
+    showToast('Menú descargado como imagen', 'success');
+  }).catch(function (err) {
+    wrapper.remove();
+    grid.style.overflow = originalOverflow;
+    grid.style.height = originalHeight;
+    var btn = document.getElementById('downloadMenuBtn');
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-image"></i> Descargar Menú como Imagen'; }
+    showToast('Error al generar la imagen: ' + err.message, 'error');
+  });
+}
+
+// ========== ADMIN TABS & SETTINGS ==========
+
+function setupAdminTabs() {
+  var tabs = document.querySelectorAll('.admin-tab');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      var target = tab.dataset.tab;
+      document.getElementById('adminTabMenu').style.display = target === 'menu' ? 'block' : 'none';
+      document.getElementById('adminTabSettings').style.display = target === 'settings' ? 'block' : 'none';
+      if (target === 'settings') populateSettingsForm();
+    });
+  });
+}
+
+function populateSettingsForm() {
+  document.getElementById('settingsPhone').value = CONFIG.phone || '';
+  document.getElementById('settingsTelegram').value = CONFIG.telegramUser || '';
+  document.getElementById('settingsPhoneDisplay').value = CONFIG.phoneDisplay || '';
+  document.getElementById('settingsAddress').value = CONFIG.address || '';
+  document.getElementById('settingsMapsUrl').value = CONFIG.mapsUrl || '';
+}
+
+function setupSettingsForm() {
+  document.getElementById('settingsSaveBtn').addEventListener('click', function () {
+    var phone = document.getElementById('settingsPhone').value.trim();
+    var tg = document.getElementById('settingsTelegram').value.trim();
+    var phoneDisp = document.getElementById('settingsPhoneDisplay').value.trim();
+    var addr = document.getElementById('settingsAddress').value.trim();
+    var maps = document.getElementById('settingsMapsUrl').value.trim();
+
+    if (!phone) { showToast('El número de WhatsApp es obligatorio', 'error'); return; }
+    if (!tg) { showToast('El usuario de Telegram es obligatorio', 'error'); return; }
+
+    CONFIG.phone = phone;
+    CONFIG.telegramUser = tg;
+    CONFIG.phoneDisplay = phoneDisp || phone;
+    CONFIG.address = addr || DEFAULT_CONFIG.address;
+    CONFIG.mapsUrl = maps || DEFAULT_CONFIG.mapsUrl;
+
+    saveConfig();
+    applyConfig();
+    showToast('Configuración guardada correctamente', 'success');
+  });
+}
+
 // ========== MOBILE NAV ==========
 
 function setupMobileNav() {
@@ -549,10 +771,11 @@ function setupMobileNav() {
 
 document.addEventListener('DOMContentLoaded', function () {
   loadTheme();
+  loadConfig();
   loadMenu();
+  applyConfig();
   document.getElementById('themeToggle').addEventListener('click', function () {
     toggleTheme();
-    var icon = document.querySelector('.theme-toggle i');
     showToast('Tema cambiado a ' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'oscuro' : 'claro'), 'success', 2000);
   });
   renderFilters();
@@ -561,5 +784,6 @@ document.addEventListener('DOMContentLoaded', function () {
   renderMenu();
   setupModal();
   setupAdmin();
+  setupDownloadMenu();
   setupMobileNav();
 });

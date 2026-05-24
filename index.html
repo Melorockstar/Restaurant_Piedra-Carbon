@@ -41,7 +41,7 @@
       <p class="hero-subtitle">Donde el fuego y la piedra se encuentran para crear sabores inolvidables</p>
       <div class="hero-actions">
         <a href="#menu" class="btn btn-primary">Ver Menú</a>
-        <a href="https://wa.me/1234567890" target="_blank" class="btn btn-outline"><i class="fab fa-whatsapp"></i> Pedir Ahora</a>
+        <a href="https://wa.me/1234567890" target="_blank" class="btn btn-outline" id="heroWhatsApp"><i class="fab fa-whatsapp"></i> Pedir Ahora</a>
       </div>
     </div>
   </section>
@@ -170,6 +170,7 @@
         <span class="section-tag">Nuestro Menú</span>
         <h2>Explora Nuestros Platos</h2>
         <p>Selecciona una categoría, busca por nombre o ingrediente, y ordena como prefieras</p>
+        <button class="btn btn-outline" id="downloadMenuBtn" style="margin-top:16px"><i class="fas fa-image"></i> Descargar Menú como Imagen</button>
       </div>
 
       <div class="menu-controls">
@@ -247,22 +248,22 @@
           <div class="contact-card">
             <i class="fas fa-phone-alt"></i>
             <h3>Teléfono</h3>
-            <a href="tel:+1234567890">+1 (234) 567-890</a>
+            <a href="tel:+1234567890" id="contactPhone">+1 (234) 567-890</a>
           </div>
           <div class="contact-card">
             <i class="fab fa-whatsapp"></i>
             <h3>WhatsApp</h3>
-            <a href="https://wa.me/1234567890" target="_blank">+1 (234) 567-890</a>
+            <a href="https://wa.me/1234567890" target="_blank" id="contactWhatsApp">+1 (234) 567-890</a>
           </div>
           <div class="contact-card">
             <i class="fab fa-telegram"></i>
             <h3>Telegram</h3>
-            <a href="https://t.me/piedraycarbon" target="_blank">@piedraycarbon</a>
+            <a href="https://t.me/piedraycarbon" target="_blank" id="contactTelegram">@piedraycarbon</a>
           </div>
           <div class="contact-card">
             <i class="fas fa-map-marker-alt"></i>
             <h3>Dirección</h3>
-            <p>Av. Principal 1234, Ciudad</p>
+            <p id="contactAddress">Av. Principal 1234, Ciudad</p>
           </div>
           <div class="contact-card">
             <i class="fas fa-clock"></i>
@@ -283,7 +284,7 @@
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3284.0168878894476!2d-58.38375908477044!3d-34.603738880459535!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4aa9f0a6da5edb%3A0x11bead4e234e558b!2sObelisco!5e0!3m2!1ses!2sar!4v1"
             width="100%" height="400" style="border:0;" allowfullscreen="" loading="lazy"
-            title="Ubicación del restaurante">
+            title="Ubicación del restaurante" id="contactMap">
           </iframe>
         </div>
       </div>
@@ -311,28 +312,64 @@
       </div>
 
       <div id="adminPanel" class="admin-panel" style="display:none">
-        <div class="admin-toolbar">
-          <button class="btn btn-primary" id="adminAddBtn"><i class="fas fa-plus"></i> Nuevo Plato</button>
-          <button class="btn btn-outline" id="adminResetBtn"><i class="fas fa-undo"></i> Restaurar Menú</button>
-          <button class="btn btn-outline" id="adminExportBtn"><i class="fas fa-download"></i> Exportar JSON</button>
-          <button class="btn btn-outline" id="adminImportBtn"><i class="fas fa-upload"></i> Importar JSON</button>
-          <button class="btn btn-outline" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Salir</button>
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="menu">Menú</button>
+          <button class="admin-tab" data-tab="settings">Configuración</button>
         </div>
-        <input type="file" id="importFileInput" accept=".json" style="display:none" />
 
-        <div class="admin-table-container">
-          <table class="admin-table" id="adminTable">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Nombre</th>
-                <th>Categoría</th>
-                <th>Precio</th>
-                <th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody id="adminTableBody"></tbody>
-          </table>
+        <div id="adminTabMenu">
+          <div class="admin-toolbar">
+            <button class="btn btn-primary" id="adminAddBtn"><i class="fas fa-plus"></i> Nuevo Plato</button>
+            <button class="btn btn-outline" id="adminResetBtn"><i class="fas fa-undo"></i> Restaurar Menú</button>
+            <button class="btn btn-outline" id="adminExportBtn"><i class="fas fa-download"></i> Exportar JSON</button>
+            <button class="btn btn-outline" id="adminImportBtn"><i class="fas fa-upload"></i> Importar JSON</button>
+            <button class="btn btn-outline" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Salir</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json" style="display:none" />
+
+          <div class="admin-table-container">
+            <table class="admin-table" id="adminTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Categoría</th>
+                  <th>Precio</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="adminTabSettings" style="display:none">
+          <div class="settings-panel">
+            <h3>Configuración del Restaurante</h3>
+            <div class="form-group">
+              <label>Número de WhatsApp</label>
+              <input type="text" id="settingsPhone" placeholder="Ej: 1234567890" />
+            </div>
+            <div class="form-group">
+              <label>Usuario de Telegram</label>
+              <input type="text" id="settingsTelegram" placeholder="Ej: piedraycarbon" />
+            </div>
+            <div class="form-group">
+              <label>Teléfono de contacto (display)</label>
+              <input type="text" id="settingsPhoneDisplay" placeholder="Ej: +1 (234) 567-890" />
+            </div>
+            <div class="form-group">
+              <label>Dirección</label>
+              <input type="text" id="settingsAddress" placeholder="Ej: Av. Principal 1234, Ciudad" />
+            </div>
+            <div class="form-group">
+              <label>URL del Mapa (Google Maps Embed)</label>
+              <textarea id="settingsMapsUrl" rows="3" placeholder="https://www.google.com/maps/embed?pb=..."></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" id="settingsSaveBtn"><i class="fas fa-save"></i> Guardar Configuración</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -377,6 +414,7 @@
 
   <div id="toastContainer" class="toast-container"></div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
