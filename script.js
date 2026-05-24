@@ -49,6 +49,43 @@ let searchQuery = '';
 let nextId = 26;
 let editingId = null;
 
+// ========== INDEXED DB ==========
+
+function idbOpen() {
+  return new Promise(function (resolve, reject) {
+    var req = indexedDB.open('piedraycarbon', 1);
+    req.onupgradeneeded = function (e) {
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains('gallery')) db.createObjectStore('gallery');
+      if (!db.objectStoreNames.contains('team')) db.createObjectStore('team');
+    };
+    req.onsuccess = function (e) { resolve(e.target.result); };
+    req.onerror = function () { reject(req.error); };
+  });
+}
+
+function idbGet(storeName) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(storeName, 'readonly');
+      var req = tx.objectStore(storeName).get('data');
+      req.onsuccess = function () { resolve(req.result); db.close(); };
+      req.onerror = function () { reject(req.error); db.close(); };
+    });
+  });
+}
+
+function idbPut(storeName, data) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      var tx = db.transaction(storeName, 'readwrite');
+      var req = tx.objectStore(storeName).put(data, 'data');
+      req.onsuccess = function () { resolve(); db.close(); };
+      req.onerror = function () { reject(req.error); db.close(); };
+    });
+  });
+}
+
 // ========== GALLERY ==========
 
 const GALLERY_KEY = 'piedraycarbon_gallery';
@@ -66,32 +103,33 @@ let galleryData = [];
 let galleryNextId = 7;
 
 function loadGallery() {
-  var stored = localStorage.getItem(GALLERY_KEY);
-  if (stored) {
-    try {
-      var parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        galleryData = parsed;
-        var maxId = galleryData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
-        galleryNextId = maxId + 1;
-        return;
+  return idbGet('gallery').then(function (data) {
+    if (data && Array.isArray(data) && data.length > 0) {
+      galleryData = data;
+    } else {
+      var stored = localStorage.getItem(GALLERY_KEY);
+      if (stored) {
+        try {
+          var parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            galleryData = parsed;
+            localStorage.removeItem(GALLERY_KEY);
+            return saveGallery();
+          }
+        } catch (e) {}
       }
-    } catch (e) {}
-  }
-  galleryData = JSON.parse(JSON.stringify(INITIAL_GALLERY));
-  saveGallery();
+      galleryData = JSON.parse(JSON.stringify(INITIAL_GALLERY));
+    }
+    var maxId = galleryData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
+    galleryNextId = maxId + 1;
+    return saveGallery();
+  });
 }
 
 function saveGallery() {
-  try {
-    localStorage.setItem(GALLERY_KEY, JSON.stringify(galleryData));
-  } catch (e) {
-    if (e.name === 'QuotaExceededError' || e.code === 22) {
-      showToast('La imagen es demasiado grande o el almacenamiento está lleno. Usa imágenes más pequeñas.', 'error', 5000);
-    } else {
-      throw e;
-    }
-  }
+  return idbPut('gallery', galleryData).catch(function () {
+    showToast('Error al guardar la galería', 'error', 5000);
+  });
 }
 
 function renderGallery() {
@@ -124,32 +162,33 @@ let teamData = [];
 let teamNextId = 5;
 
 function loadTeam() {
-  var stored = localStorage.getItem(TEAM_KEY);
-  if (stored) {
-    try {
-      var parsed = JSON.parse(stored);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        teamData = parsed;
-        var maxId = teamData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
-        teamNextId = maxId + 1;
-        return;
+  return idbGet('team').then(function (data) {
+    if (data && Array.isArray(data) && data.length > 0) {
+      teamData = data;
+    } else {
+      var stored = localStorage.getItem(TEAM_KEY);
+      if (stored) {
+        try {
+          var parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            teamData = parsed;
+            localStorage.removeItem(TEAM_KEY);
+            return saveTeam();
+          }
+        } catch (e) {}
       }
-    } catch (e) {}
-  }
-  teamData = JSON.parse(JSON.stringify(INITIAL_TEAM));
-  saveTeam();
+      teamData = JSON.parse(JSON.stringify(INITIAL_TEAM));
+    }
+    var maxId = teamData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
+    teamNextId = maxId + 1;
+    return saveTeam();
+  });
 }
 
 function saveTeam() {
-  try {
-    localStorage.setItem(TEAM_KEY, JSON.stringify(teamData));
-  } catch (e) {
-    if (e.name === 'QuotaExceededError' || e.code === 22) {
-      showToast('La imagen es demasiado grande o el almacenamiento está lleno. Usa imágenes más pequeñas.', 'error', 5000);
-    } else {
-      throw e;
-    }
-  }
+  return idbPut('team', teamData).catch(function () {
+    showToast('Error al guardar el equipo', 'error', 5000);
+  });
 }
 
 function renderTeam() {
@@ -1047,10 +1086,11 @@ function renderAdminGalleryList() {
       showConfirm('Eliminar Imagen', '¿Eliminar "' + item.title + '" de la galería?').then(function (ok) {
         if (!ok) return;
         galleryData = galleryData.filter(function (d) { return d.id !== id; });
-        saveGallery();
-        renderAdminGalleryList();
-        renderGallery();
-        showToast('"' + item.title + '" eliminado de la galería', 'error');
+        saveGallery().then(function () {
+          renderAdminGalleryList();
+          renderGallery();
+          showToast('"' + item.title + '" eliminado de la galería', 'error');
+        });
       });
     });
   });
@@ -1111,17 +1151,21 @@ function editGalleryItem(id) {
     if (item) {
       item.title = title;
       if (image) item.image = image;
-      saveGallery();
-      showToast('"' + title + '" actualizado', 'success');
+      saveGallery().then(function () {
+        showToast('"' + title + '" actualizado', 'success');
+        closeAdminForm();
+        renderAdminGalleryList();
+        renderGallery();
+      });
     } else {
       galleryData.push({ id: galleryNextId++, title: title, image: image || '' });
-      saveGallery();
-      showToast('"' + title + '" agregado a la galería', 'success');
+      saveGallery().then(function () {
+        showToast('"' + title + '" agregado a la galería', 'success');
+        closeAdminForm();
+        renderAdminGalleryList();
+        renderGallery();
+      });
     }
-
-    closeAdminForm();
-    renderAdminGalleryList();
-    renderGallery();
   });
 
   modal.querySelectorAll('.admin-form-close').forEach(function (b) { b.addEventListener('click', closeAdminForm); });
@@ -1169,10 +1213,11 @@ function renderAdminTeamList() {
       showConfirm('Eliminar Miembro', '¿Eliminar a "' + m.name + '" del equipo?').then(function (ok) {
         if (!ok) return;
         teamData = teamData.filter(function (d) { return d.id !== id; });
-        saveTeam();
-        renderAdminTeamList();
-        renderTeam();
-        showToast('"' + m.name + '" eliminado del equipo', 'error');
+        saveTeam().then(function () {
+          renderAdminTeamList();
+          renderTeam();
+          showToast('"' + m.name + '" eliminado del equipo', 'error');
+        });
       });
     });
   });
@@ -1243,17 +1288,21 @@ function editTeamMember(id) {
       m.role = role;
       m.description = desc;
       if (image) m.image = image;
-      saveTeam();
-      showToast('"' + name + '" actualizado', 'success');
+      saveTeam().then(function () {
+        showToast('"' + name + '" actualizado', 'success');
+        closeAdminForm();
+        renderAdminTeamList();
+        renderTeam();
+      });
     } else {
       teamData.push({ id: teamNextId++, name: name, role: role, description: desc, image: image || '' });
-      saveTeam();
-      showToast('"' + name + '" agregado al equipo', 'success');
+      saveTeam().then(function () {
+        showToast('"' + name + '" agregado al equipo', 'success');
+        closeAdminForm();
+        renderAdminTeamList();
+        renderTeam();
+      });
     }
-
-    closeAdminForm();
-    renderAdminTeamList();
-    renderTeam();
   });
 
   modal.querySelectorAll('.admin-form-close').forEach(function (b) { b.addEventListener('click', closeAdminForm); });
@@ -1281,29 +1330,29 @@ document.addEventListener('DOMContentLoaded', function () {
   loadTheme();
   loadConfig();
   loadMenu();
-  loadGallery();
-  loadTeam();
-  applyConfig();
+  Promise.all([loadGallery(), loadTeam()]).then(function () {
+    applyConfig();
 
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('sw.js').then(function (reg) {
-      console.log('SW registrado:', reg.scope);
-    }).catch(function (err) {
-      console.warn('SW error:', err);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        console.log('SW registrado:', reg.scope);
+      }).catch(function (err) {
+        console.warn('SW error:', err);
+      });
+    }
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      toggleTheme();
+      showToast('Tema cambiado a ' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'oscuro' : 'claro'), 'success', 2000);
     });
-  }
-  document.getElementById('themeToggle').addEventListener('click', function () {
-    toggleTheme();
-    showToast('Tema cambiado a ' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'oscuro' : 'claro'), 'success', 2000);
+    renderGallery();
+    renderTeam();
+    renderFilters();
+    renderSort();
+    renderSearch();
+    renderMenu();
+    setupModal();
+    setupAdmin();
+    setupDownloadMenu();
+    setupMobileNav();
   });
-  renderGallery();
-  renderTeam();
-  renderFilters();
-  renderSort();
-  renderSearch();
-  renderMenu();
-  setupModal();
-  setupAdmin();
-  setupDownloadMenu();
-  setupMobileNav();
 });
