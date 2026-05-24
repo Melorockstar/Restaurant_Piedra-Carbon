@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Piedra y Carbón - Restaurante</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+  <nav id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">Piedra <span class="ampersand">&amp;</span> Carbón</div>
+      <div class="nav-right">
+        <button class="theme-toggle" id="themeToggle" aria-label="Cambiar tema">
+          <i class="fas fa-moon"></i><i class="fas fa-sun"></i>
+        </button>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#historia">Historia</a></li>
+          <li><a href="#menu">Menú</a></li>
+          <li><a href="#galeria">Galería</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+          <li><a href="#admin" class="nav-admin-link"><i class="fas fa-lock"></i></a></li>
+        </ul>
+        <button class="hamburger" id="hamburger" aria-label="Menú">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <section id="inicio" class="hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">RESTAURANTE</div>
+      <h1>Piedra <span class="ampersand">&amp;</span> Carbón</h1>
+      <p class="hero-subtitle">Donde el fuego y la piedra se encuentran para crear sabores inolvidables</p>
+      <div class="hero-actions">
+        <a href="#menu" class="btn btn-primary">Ver Menú</a>
+        <a href="https://wa.me/1234567890" target="_blank" class="btn btn-outline"><i class="fab fa-whatsapp"></i> Pedir Ahora</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="historia" class="section historia-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Nuestra Historia</span>
+        <h2>Más de 20 Años de Pasión</h2>
+      </div>
+      <div class="historia-grid">
+        <div class="historia-texto">
+          <p>Piedra y Carbón nació en 2005 de un sueño familiar: traer los sabores auténticos de la parrilla argentina a cada mesa. Fundado por la familia Rodríguez, nuestro restaurante comenzó como un pequeño local en el barrio con apenas 8 mesas y un horno de barro.</p>
+          <p>Hoy, después de casi dos décadas, seguimos fieles a nuestra esencia: carne de primera calidad, fuego lento y el calor de la atención familiar. Cada plato cuenta una historia de dedicación, tradición y amor por la buena cocina.</p>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-year">2005</div>
+            <div class="timeline-content">
+              <h4>Fundación</h4>
+              <p>Apertura del primer local con 8 mesas y un horno de barro.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2010</div>
+            <div class="timeline-content">
+              <h4>Expansión</h4>
+              <p>Duplicamos nuestra capacidad y añadimos la parrilla al aire libre.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2015</div>
+            <div class="timeline-content">
+              <h4>Reconocimiento</h4>
+              <p>Premiados como mejor parrilla de la ciudad por tercer año consecutivo.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2020</div>
+            <div class="timeline-content">
+              <h4>Innovación</h4>
+              <p>Incorporamos pedidos online y expandimos nuestro menú de pastas caseras.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-year">2024</div>
+            <div class="timeline-content">
+              <h4>Nueva Casa</h4>
+              <p>Inauguramos nuestro salón principal con capacidad para 100 comensales.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section valores-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Nuestros Valores</span>
+        <h2>Lo Que Nos Define</h2>
+      </div>
+      <div class="valores-grid">
+        <div class="valor-card">
+          <div class="valor-icon"><i class="fas fa-fire"></i></div>
+          <h3>Tradición</h3>
+          <p>Técnicas ancestrales de parrilla transmitidas de generación en generación.</p>
+        </div>
+        <div class="valor-card">
+          <div class="valor-icon"><i class="fas fa-leaf"></i></div>
+          <h3>Calidad</h3>
+          <p>Seleccionamos los mejores cortes y productos frescos cada día.</p>
+        </div>
+        <div class="valor-card">
+          <div class="valor-icon"><i class="fas fa-users"></i></div>
+          <h3>Familia</h3>
+          <p>Cada cliente es parte de nuestra familia. El trato cercano nos distingue.</p>
+        </div>
+        <div class="valor-card">
+          <div class="valor-icon"><i class="fas fa-hand-holding-heart"></i></div>
+          <h3>Pasión</h3>
+          <p>Cocinamos con el corazón. Cada plato es una obra de arte hecha con amor.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section equipo-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Nuestro Equipo</span>
+        <h2>Los Que Hacen Posible la Magia</h2>
+      </div>
+      <div class="equipo-grid">
+        <div class="equipo-card">
+          <div class="equipo-avatar"><i class="fas fa-user-chef"></i></div>
+          <h3>Carlos Rodríguez</h3>
+          <span class="equipo-rol">Chef Ejecutivo &amp; Fundador</span>
+          <p>Más de 30 años de experiencia en parrillas argentinas. Su pasión por el fuego es el alma del restaurante.</p>
+        </div>
+        <div class="equipo-card">
+          <div class="equipo-avatar"><i class="fas fa-user-tie"></i></div>
+          <h3>María Rodríguez</h3>
+          <span class="equipo-rol">Gerente General</span>
+          <p>Hija de Carlos, dirige la operación diaria con mano firme y calidez familiar.</p>
+        </div>
+        <div class="equipo-card">
+          <div class="equipo-avatar"><i class="fas fa-user-cog"></i></div>
+          <h3>Pedro Martínez</h3>
+          <span class="equipo-rol">Chef de Partida</span>
+          <p>Especialista en pastas caseras y salsas. Sus ravioles son leyenda en el barrio.</p>
+        </div>
+        <div class="equipo-card">
+          <div class="equipo-avatar"><i class="fas fa-wine-glass-alt"></i></div>
+          <h3>Laura Gómez</h3>
+          <span class="equipo-rol">Sommelier</span>
+          <p>Selecciona personalmente cada etiqueta de nuestra bodega. Maridajes perfectos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="menu" class="section menu-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Nuestro Menú</span>
+        <h2>Explora Nuestros Platos</h2>
+        <p>Selecciona una categoría, busca por nombre o ingrediente, y ordena como prefieras</p>
+      </div>
+
+      <div class="menu-controls">
+        <div class="menu-controls-top">
+          <div class="search-bar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" placeholder="Buscar por nombre, ingrediente o categoría..." />
+          </div>
+        </div>
+        <div class="menu-controls-bottom">
+          <div class="category-filters" id="categoryFilters">
+            <button class="filter-btn active" data-category="all">Todos</button>
+          </div>
+          <div class="sort-controls">
+            <label for="sortOrder"><i class="fas fa-arrow-down-wide-short"></i></label>
+            <select id="sortOrder">
+              <option value="default">Por defecto</option>
+              <option value="asc">Precio: menor a mayor</option>
+              <option value="desc">Precio: mayor a menor</option>
+              <option value="name-asc">Nombre: A-Z</option>
+              <option value="name-desc">Nombre: Z-A</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+
+  <section id="galeria" class="section galeria-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Galería</span>
+        <h2>Momentos y Sabores</h2>
+        <p>Conocé nuestro espacio, nuestros platos y los momentos que compartimos</p>
+      </div>
+      <div class="galeria-grid" id="galeriaGrid">
+        <div class="galeria-item" style="background:linear-gradient(135deg,#2a1f14,#1a1410)">
+          <i class="fas fa-image"></i>
+          <span>Nuestro Salón</span>
+        </div>
+        <div class="galeria-item" style="background:linear-gradient(135deg,#1a2a14,#141a10)">
+          <i class="fas fa-image"></i>
+          <span>Parrilla</span>
+        </div>
+        <div class="galeria-item" style="background:linear-gradient(135deg,#2a1414,#1a1010)">
+          <i class="fas fa-image"></i>
+          <span>Platos Especiales</span>
+        </div>
+        <div class="galeria-item" style="background:linear-gradient(135deg,#141a2a,#10141a)">
+          <i class="fas fa-image"></i>
+          <span>Nuestro Equipo</span>
+        </div>
+        <div class="galeria-item" style="background:linear-gradient(135deg,#1a1a2a,#10101a)">
+          <i class="fas fa-image"></i>
+          <span>Eventos</span>
+        </div>
+        <div class="galeria-item" style="background:linear-gradient(135deg,#2a1a14,#1a1410)">
+          <i class="fas fa-image"></i>
+          <span>Postres</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" class="section contact-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Contacto</span>
+        <h2>Encuéntranos</h2>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="contact-card">
+            <i class="fas fa-phone-alt"></i>
+            <h3>Teléfono</h3>
+            <a href="tel:+1234567890">+1 (234) 567-890</a>
+          </div>
+          <div class="contact-card">
+            <i class="fab fa-whatsapp"></i>
+            <h3>WhatsApp</h3>
+            <a href="https://wa.me/1234567890" target="_blank">+1 (234) 567-890</a>
+          </div>
+          <div class="contact-card">
+            <i class="fab fa-telegram"></i>
+            <h3>Telegram</h3>
+            <a href="https://t.me/piedraycarbon" target="_blank">@piedraycarbon</a>
+          </div>
+          <div class="contact-card">
+            <i class="fas fa-map-marker-alt"></i>
+            <h3>Dirección</h3>
+            <p>Av. Principal 1234, Ciudad</p>
+          </div>
+          <div class="contact-card">
+            <i class="fas fa-clock"></i>
+            <h3>Horarios</h3>
+            <p>Lun - Jue: 12:00 - 23:00</p>
+            <p>Vie - Sáb: 12:00 - 01:00</p>
+            <p>Dom: 12:00 - 22:00</p>
+          </div>
+          <div class="contact-card social-card">
+            <h3>Síguenos</h3>
+            <div class="social-links">
+              <a href="https://facebook.com/piedraycarbon" target="_blank" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+              <a href="https://instagram.com/piedraycarbon" target="_blank" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            </div>
+          </div>
+        </div>
+        <div class="contact-map">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3284.0168878894476!2d-58.38375908477044!3d-34.603738880459535!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4aa9f0a6da5edb%3A0x11bead4e234e558b!2sObelisco!5e0!3m2!1ses!2sar!4v1"
+            width="100%" height="400" style="border:0;" allowfullscreen="" loading="lazy"
+            title="Ubicación del restaurante">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin" class="section admin-section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Administración</span>
+        <h2>Panel de Administración</h2>
+      </div>
+
+      <div id="adminLogin" class="admin-login">
+        <div class="admin-login-card">
+          <i class="fas fa-lock"></i>
+          <h3>Acceso Restringido</h3>
+          <p>Ingrese sus credenciales para administrar el menú</p>
+          <div class="admin-login-form">
+            <input type="password" id="adminPass" placeholder="Contraseña" />
+            <button class="btn btn-primary" id="adminLoginBtn">Ingresar</button>
+          </div>
+          <p class="admin-hint">Contraseña por defecto: <strong>admin123</strong></p>
+        </div>
+      </div>
+
+      <div id="adminPanel" class="admin-panel" style="display:none">
+        <div class="admin-toolbar">
+          <button class="btn btn-primary" id="adminAddBtn"><i class="fas fa-plus"></i> Nuevo Plato</button>
+          <button class="btn btn-outline" id="adminResetBtn"><i class="fas fa-undo"></i> Restaurar Menú</button>
+          <button class="btn btn-outline" id="adminExportBtn"><i class="fas fa-download"></i> Exportar JSON</button>
+          <button class="btn btn-outline" id="adminImportBtn"><i class="fas fa-upload"></i> Importar JSON</button>
+          <button class="btn btn-outline" id="adminLogoutBtn"><i class="fas fa-sign-out-alt"></i> Salir</button>
+        </div>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" />
+
+        <div class="admin-table-container">
+          <table class="admin-table" id="adminTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Precio</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <h3>Piedra <span class="ampersand">&amp;</span> Carbón</h3>
+          <p>Donde el fuego y la piedra se encuentran</p>
+        </div>
+        <div class="footer-links">
+          <a href="#inicio">Inicio</a>
+          <a href="#historia">Historia</a>
+          <a href="#menu">Menú</a>
+          <a href="#galeria">Galería</a>
+          <a href="#contacto">Contacto</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Piedra y Carbón. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="dishModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="adminFormModal">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-form">
+      <button class="modal-close admin-form-close"><i class="fas fa-times"></i></button>
+      <div class="modal-body" id="adminFormBody"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

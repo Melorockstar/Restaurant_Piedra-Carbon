@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c0392b" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#7a1f1a" stop-opacity="0.6" />
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="40%" r="50%">
+      <stop offset="0%" stop-color="#c0392b" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#c0392b" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="#1a1a1a"/>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <text x="200" y="110" text-anchor="middle" dominant-baseline="central" font-size="72" font-family="'Playfair Display', Georgia, serif" fill="#c0392b" opacity="0.9">O</text>
+  <text x="200" y="175" text-anchor="middle" dominant-baseline="central" font-size="17" font-family="'Inter', sans-serif" font-weight="600" fill="#cccccc">Ojo de Bife</text>
+  <text x="200" y="208" text-anchor="middle" dominant-baseline="central" font-size="26" opacity="0.5">🥩</text>
+  <line x1="120" y1="235" x2="280" y2="235" stroke="#c0392b" stroke-opacity="0.3" stroke-width="1"/>
+  <text x="200" y="260" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="'Inter', sans-serif" letter-spacing="3" fill="#c0392b" opacity="0.6">CARNES</text>
+</svg>
