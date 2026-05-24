@@ -142,32 +142,7 @@
         <span class="section-tag">Nuestro Equipo</span>
         <h2>Los Que Hacen Posible la Magia</h2>
       </div>
-      <div class="equipo-grid">
-        <div class="equipo-card">
-          <div class="equipo-avatar"><i class="fas fa-user-chef"></i></div>
-          <h3>Carlos Rodríguez</h3>
-          <span class="equipo-rol">Chef Ejecutivo &amp; Fundador</span>
-          <p>Más de 30 años de experiencia en parrillas argentinas. Su pasión por el fuego es el alma del restaurante.</p>
-        </div>
-        <div class="equipo-card">
-          <div class="equipo-avatar"><i class="fas fa-user-tie"></i></div>
-          <h3>María Rodríguez</h3>
-          <span class="equipo-rol">Gerente General</span>
-          <p>Hija de Carlos, dirige la operación diaria con mano firme y calidez familiar.</p>
-        </div>
-        <div class="equipo-card">
-          <div class="equipo-avatar"><i class="fas fa-user-cog"></i></div>
-          <h3>Pedro Martínez</h3>
-          <span class="equipo-rol">Chef de Partida</span>
-          <p>Especialista en pastas caseras y salsas. Sus ravioles son leyenda en el barrio.</p>
-        </div>
-        <div class="equipo-card">
-          <div class="equipo-avatar"><i class="fas fa-wine-glass-alt"></i></div>
-          <h3>Laura Gómez</h3>
-          <span class="equipo-rol">Sommelier</span>
-          <p>Selecciona personalmente cada etiqueta de nuestra bodega. Maridajes perfectos.</p>
-        </div>
-      </div>
+      <div class="equipo-grid" id="teamGrid"></div>
     </div>
   </section>
 
@@ -215,32 +190,7 @@
         <h2>Momentos y Sabores</h2>
         <p>Conocé nuestro espacio, nuestros platos y los momentos que compartimos</p>
       </div>
-      <div class="galeria-grid" id="galeriaGrid">
-        <div class="galeria-item" style="background:linear-gradient(135deg,#2a1f14,#1a1410)">
-          <i class="fas fa-image"></i>
-          <span>Nuestro Salón</span>
-        </div>
-        <div class="galeria-item" style="background:linear-gradient(135deg,#1a2a14,#141a10)">
-          <i class="fas fa-image"></i>
-          <span>Parrilla</span>
-        </div>
-        <div class="galeria-item" style="background:linear-gradient(135deg,#2a1414,#1a1010)">
-          <i class="fas fa-image"></i>
-          <span>Platos Especiales</span>
-        </div>
-        <div class="galeria-item" style="background:linear-gradient(135deg,#141a2a,#10141a)">
-          <i class="fas fa-image"></i>
-          <span>Nuestro Equipo</span>
-        </div>
-        <div class="galeria-item" style="background:linear-gradient(135deg,#1a1a2a,#10101a)">
-          <i class="fas fa-image"></i>
-          <span>Eventos</span>
-        </div>
-        <div class="galeria-item" style="background:linear-gradient(135deg,#2a1a14,#1a1410)">
-          <i class="fas fa-image"></i>
-          <span>Postres</span>
-        </div>
-      </div>
+      <div class="galeria-grid" id="galeriaGrid"></div>
     </div>
   </section>
 
@@ -320,6 +270,8 @@
       <div id="adminPanel" class="admin-panel" style="display:none">
         <div class="admin-tabs">
           <button class="admin-tab active" data-tab="menu">Menú</button>
+          <button class="admin-tab" data-tab="gallery">Galería</button>
+          <button class="admin-tab" data-tab="team">Equipo</button>
           <button class="admin-tab" data-tab="settings">Configuración</button>
         </div>
 
@@ -347,6 +299,20 @@
               <tbody id="adminTableBody"></tbody>
             </table>
           </div>
+        </div>
+
+        <div id="adminTabGallery" style="display:none">
+          <div class="admin-toolbar">
+            <button class="btn btn-primary" id="galleryAddBtn"><i class="fas fa-plus"></i> Agregar Imagen</button>
+          </div>
+          <div class="admin-list" id="adminGalleryList"></div>
+        </div>
+
+        <div id="adminTabTeam" style="display:none">
+          <div class="admin-toolbar">
+            <button class="btn btn-primary" id="teamAddBtn"><i class="fas fa-plus"></i> Agregar Miembro</button>
+          </div>
+          <div class="admin-list" id="adminTeamList"></div>
         </div>
 
         <div id="adminTabSettings" style="display:none">

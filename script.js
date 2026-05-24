@@ -49,6 +49,119 @@ let searchQuery = '';
 let nextId = 26;
 let editingId = null;
 
+// ========== GALLERY ==========
+
+const GALLERY_KEY = 'piedraycarbon_gallery';
+
+const INITIAL_GALLERY = [
+  { id: 1, title: 'Nuestro Salón', image: '' },
+  { id: 2, title: 'Parrilla', image: '' },
+  { id: 3, title: 'Platos Especiales', image: '' },
+  { id: 4, title: 'Nuestro Equipo', image: '' },
+  { id: 5, title: 'Eventos', image: '' },
+  { id: 6, title: 'Postres', image: '' }
+];
+
+let galleryData = [];
+let galleryNextId = 7;
+
+function loadGallery() {
+  var stored = localStorage.getItem(GALLERY_KEY);
+  if (stored) {
+    try {
+      var parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        galleryData = parsed;
+        var maxId = galleryData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
+        galleryNextId = maxId + 1;
+        return;
+      }
+    } catch (e) {}
+  }
+  galleryData = JSON.parse(JSON.stringify(INITIAL_GALLERY));
+  saveGallery();
+}
+
+function saveGallery() {
+  localStorage.setItem(GALLERY_KEY, JSON.stringify(galleryData));
+}
+
+function renderGallery() {
+  var grid = document.getElementById('galeriaGrid');
+  if (!grid) return;
+  grid.innerHTML = galleryData.map(function (item) {
+    if (item.image) {
+      return '<div class="galeria-item" style="overflow:hidden;position:relative">' +
+        '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.title) + '" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover" />' +
+        '<span style="position:absolute;bottom:12px;left:12px;background:rgba(0,0,0,0.6);padding:4px 12px;border-radius:100px;font-size:0.82rem">' + escapeHtml(item.title) + '</span>' +
+        '</div>';
+    }
+    return '<div class="galeria-item" style="background:linear-gradient(135deg,#2a1a14,#1a1410)">' +
+      '<i class="fas fa-image"></i><span>' + escapeHtml(item.title) + '</span></div>';
+  }).join('');
+}
+
+// ========== TEAM ==========
+
+const TEAM_KEY = 'piedraycarbon_team';
+
+const INITIAL_TEAM = [
+  { id: 1, name: 'Carlos Rodríguez', role: 'Chef Ejecutivo &amp; Fundador', description: 'Más de 30 años de experiencia en parrillas argentinas. Su pasión por el fuego es el alma del restaurante.', image: '' },
+  { id: 2, name: 'María Rodríguez', role: 'Gerente General', description: 'Hija de Carlos, dirige la operación diaria con mano firme y calidez familiar.', image: '' },
+  { id: 3, name: 'Pedro Martínez', role: 'Chef de Partida', description: 'Especialista en pastas caseras y salsas. Sus ravioles son leyenda en el barrio.', image: '' },
+  { id: 4, name: 'Laura Gómez', role: 'Sommelier', description: 'Selecciona personalmente cada etiqueta de nuestra bodega. Maridajes perfectos.', image: '' }
+];
+
+let teamData = [];
+let teamNextId = 5;
+
+function loadTeam() {
+  var stored = localStorage.getItem(TEAM_KEY);
+  if (stored) {
+    try {
+      var parsed = JSON.parse(stored);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        teamData = parsed;
+        var maxId = teamData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
+        teamNextId = maxId + 1;
+        return;
+      }
+    } catch (e) {}
+  }
+  teamData = JSON.parse(JSON.stringify(INITIAL_TEAM));
+  saveTeam();
+}
+
+function saveTeam() {
+  localStorage.setItem(TEAM_KEY, JSON.stringify(teamData));
+}
+
+function renderTeam() {
+  var grid = document.getElementById('teamGrid');
+  if (!grid) return;
+  grid.innerHTML = teamData.map(function (m) {
+    var avatarHtml = m.image
+      ? '<img src="' + escapeHtml(m.image) + '" alt="' + escapeHtml(m.name) + '" style="width:100%;height:100%;object-fit:cover;border-radius:50%" />'
+      : '<i class="fas fa-user"></i>';
+    return '<div class="equipo-card">' +
+      '<div class="equipo-avatar">' + avatarHtml + '</div>' +
+      '<h3>' + escapeHtml(m.name) + '</h3>' +
+      '<span class="equipo-rol">' + m.role + '</span>' +
+      '<p>' + escapeHtml(m.description) + '</p></div>';
+  }).join('');
+}
+
+// ========== FILE TO BASE64 ==========
+
+function fileToBase64(file) {
+  return new Promise(function (resolve, reject) {
+    var reader = new FileReader();
+    reader.onload = function () { resolve(reader.result); };
+    reader.onerror = function () { reject(new Error('Error al leer el archivo')); };
+    reader.readAsDataURL(file);
+  });
+}
+
 // ========== DATA PERSISTENCE ==========
 
 function loadMenu() {
@@ -480,6 +593,8 @@ function setupAdmin() {
 
   setupAdminTabs();
   setupSettingsForm();
+  setupAdminGallery();
+  setupAdminTeam();
 }
 
 function renderAdminTable() {
@@ -764,14 +879,19 @@ function downloadMenuAsImage() {
 
 function setupAdminTabs() {
   var tabs = document.querySelectorAll('.admin-tab');
+  var tabIds = { menu: 'adminTabMenu', gallery: 'adminTabGallery', team: 'adminTabTeam', settings: 'adminTabSettings' };
   tabs.forEach(function (tab) {
     tab.addEventListener('click', function () {
       tabs.forEach(function (t) { t.classList.remove('active'); });
       tab.classList.add('active');
       var target = tab.dataset.tab;
-      document.getElementById('adminTabMenu').style.display = target === 'menu' ? 'block' : 'none';
-      document.getElementById('adminTabSettings').style.display = target === 'settings' ? 'block' : 'none';
+      Object.keys(tabIds).forEach(function (k) {
+        var el = document.getElementById(tabIds[k]);
+        if (el) el.style.display = k === target ? 'block' : 'none';
+      });
       if (target === 'settings') populateSettingsForm();
+      if (target === 'gallery') renderAdminGalleryList();
+      if (target === 'team') renderAdminTeamList();
     });
   });
 }
@@ -825,6 +945,255 @@ function setupSettingsForm() {
   });
 }
 
+// ========== ADMIN GALLERY ==========
+
+function setupAdminGallery() {
+  document.getElementById('galleryAddBtn').addEventListener('click', function () {
+    editGalleryItem(null);
+  });
+}
+
+function renderAdminGalleryList() {
+  var container = document.getElementById('adminGalleryList');
+  container.innerHTML = galleryData.map(function (item) {
+    var thumb = item.image
+      ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.title) + '" />'
+      : '<i class="fas fa-image"></i>';
+    return '<div class="admin-media-item">' +
+      '<div class="admin-media-thumb">' + thumb + '</div>' +
+      '<div class="admin-media-info">' +
+      '<h4>' + escapeHtml(item.title) + '</h4>' +
+      '<span class="media-sub">' + (item.image ? 'Con imagen' : 'Sin imagen') + '</span>' +
+      '</div>' +
+      '<div class="admin-media-actions">' +
+      '<button class="btn btn-outline btn-sm gallery-edit" data-id="' + item.id + '"><i class="fas fa-edit"></i></button>' +
+      '<button class="btn btn-danger btn-sm gallery-delete" data-id="' + item.id + '"><i class="fas fa-trash"></i></button>' +
+      '</div></div>';
+  }).join('');
+
+  container.querySelectorAll('.gallery-edit').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      editGalleryItem(parseInt(btn.dataset.id));
+    });
+  });
+
+  container.querySelectorAll('.gallery-delete').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = parseInt(btn.dataset.id);
+      var item = galleryData.find(function (d) { return d.id === id; });
+      if (!item) return;
+      showConfirm('Eliminar Imagen', '¿Eliminar "' + item.title + '" de la galería?').then(function (ok) {
+        if (!ok) return;
+        galleryData = galleryData.filter(function (d) { return d.id !== id; });
+        saveGallery();
+        renderAdminGalleryList();
+        renderGallery();
+        showToast('"' + item.title + '" eliminado de la galería', 'error');
+      });
+    });
+  });
+}
+
+function editGalleryItem(id) {
+  var item = id ? galleryData.find(function (d) { return d.id === id; }) : null;
+  var modal = document.getElementById('adminFormModal');
+  var body = document.getElementById('adminFormBody');
+
+  body.innerHTML =
+    '<div class="admin-form">' +
+    '<h2>' + (item ? 'Editar Imagen' : 'Agregar Imagen') + '</h2>' +
+    '<div class="form-group"><label>Título</label><input type="text" id="galleryFormTitle" value="' + (item ? escapeHtml(item.title) : '') + '" /></div>' +
+    '<div class="form-group">' +
+    '<label>URL de imagen (opcional)</label>' +
+    '<input type="text" id="galleryFormUrl" value="' + (item ? escapeHtml(item.image) : '') + '" placeholder="https://..." />' +
+    '</div>' +
+    '<div class="form-group">' +
+    '<label>O subir archivo</label>' +
+    '<input type="file" id="galleryFormFile" accept="image/*" />' +
+    '<div class="upload-preview" id="galleryFormPreview"><div class="upload-preview-placeholder">Vista previa</div></div>' +
+    '</div>' +
+    '<div class="form-actions">' +
+    '<button class="btn btn-primary" id="galleryFormSaveBtn">' + (item ? 'Guardar Cambios' : 'Agregar') + '</button>' +
+    '<button class="btn btn-outline admin-form-close">Cancelar</button>' +
+    '</div></div>';
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  var fileInput = document.getElementById('galleryFormFile');
+  var urlInput = document.getElementById('galleryFormUrl');
+  var preview = document.getElementById('galleryFormPreview');
+
+  if (item && item.image) {
+    preview.classList.add('has-image');
+    preview.innerHTML = '<img src="' + escapeHtml(item.image) + '" alt="Preview" />';
+  }
+
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files && fileInput.files[0]) {
+      fileToBase64(fileInput.files[0]).then(function (dataUrl) {
+        urlInput.value = dataUrl;
+        preview.classList.add('has-image');
+        preview.innerHTML = '<img src="' + dataUrl + '" alt="Preview" />';
+      });
+    }
+  });
+
+  document.getElementById('galleryFormSaveBtn').addEventListener('click', function () {
+    var title = document.getElementById('galleryFormTitle').value.trim();
+    var image = document.getElementById('galleryFormUrl').value.trim();
+    if (!title) { showToast('El título es obligatorio', 'error'); return; }
+
+    if (item) {
+      item.title = title;
+      if (image) item.image = image;
+      saveGallery();
+      showToast('"' + title + '" actualizado', 'success');
+    } else {
+      galleryData.push({ id: galleryNextId++, title: title, image: image || '' });
+      saveGallery();
+      showToast('"' + title + '" agregado a la galería', 'success');
+    }
+
+    closeAdminForm();
+    renderAdminGalleryList();
+    renderGallery();
+  });
+
+  modal.querySelectorAll('.admin-form-close').forEach(function (b) { b.addEventListener('click', closeAdminForm); });
+  modal.querySelector('.modal-backdrop').addEventListener('click', closeAdminForm);
+}
+
+// ========== ADMIN TEAM ==========
+
+function setupAdminTeam() {
+  document.getElementById('teamAddBtn').addEventListener('click', function () {
+    editTeamMember(null);
+  });
+}
+
+function renderAdminTeamList() {
+  var container = document.getElementById('adminTeamList');
+  container.innerHTML = teamData.map(function (m) {
+    var thumb = m.image
+      ? '<img src="' + escapeHtml(m.image) + '" alt="' + escapeHtml(m.name) + '" />'
+      : '<i class="fas fa-user"></i>';
+    return '<div class="admin-media-item">' +
+      '<div class="admin-media-thumb team-avatar">' + thumb + '</div>' +
+      '<div class="admin-media-info">' +
+      '<h4>' + escapeHtml(m.name) + '</h4>' +
+      '<span class="media-sub">' + m.role + '</span>' +
+      '<div class="media-desc">' + escapeHtml(m.description) + '</div>' +
+      '</div>' +
+      '<div class="admin-media-actions">' +
+      '<button class="btn btn-outline btn-sm team-edit" data-id="' + m.id + '"><i class="fas fa-edit"></i></button>' +
+      '<button class="btn btn-danger btn-sm team-delete" data-id="' + m.id + '"><i class="fas fa-trash"></i></button>' +
+      '</div></div>';
+  }).join('');
+
+  container.querySelectorAll('.team-edit').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      editTeamMember(parseInt(btn.dataset.id));
+    });
+  });
+
+  container.querySelectorAll('.team-delete').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = parseInt(btn.dataset.id);
+      var m = teamData.find(function (d) { return d.id === id; });
+      if (!m) return;
+      showConfirm('Eliminar Miembro', '¿Eliminar a "' + m.name + '" del equipo?').then(function (ok) {
+        if (!ok) return;
+        teamData = teamData.filter(function (d) { return d.id !== id; });
+        saveTeam();
+        renderAdminTeamList();
+        renderTeam();
+        showToast('"' + m.name + '" eliminado del equipo', 'error');
+      });
+    });
+  });
+}
+
+function editTeamMember(id) {
+  var m = id ? teamData.find(function (d) { return d.id === id; }) : null;
+  var modal = document.getElementById('adminFormModal');
+  var body = document.getElementById('adminFormBody');
+  var roleVal = m ? m.role : '';
+
+  body.innerHTML =
+    '<div class="admin-form">' +
+    '<h2>' + (m ? 'Editar Miembro' : 'Agregar Miembro') + '</h2>' +
+    '<div class="form-group"><label>Nombre</label><input type="text" id="teamFormName" value="' + (m ? escapeHtml(m.name) : '') + '" /></div>' +
+    '<div class="form-group"><label>Rol / Cargo</label><input type="text" id="teamFormRole" value="' + escapeHtml(roleVal) + '" placeholder="Ej: Chef Ejecutivo" /></div>' +
+    '<div class="form-group"><label>Descripción</label><textarea id="teamFormDesc" rows="3">' + (m ? escapeHtml(m.description) : '') + '</textarea></div>' +
+    '<div class="form-group">' +
+    '<label>URL de foto (opcional)</label>' +
+    '<input type="text" id="teamFormUrl" value="' + (m ? escapeHtml(m.image) : '') + '" placeholder="https://..." />' +
+    '</div>' +
+    '<div class="form-group">' +
+    '<label>O subir archivo</label>' +
+    '<input type="file" id="teamFormFile" accept="image/*" />' +
+    '<div class="upload-preview" id="teamFormPreview"><div class="upload-preview-placeholder">Vista previa</div></div>' +
+    '</div>' +
+    '<div class="form-actions">' +
+    '<button class="btn btn-primary" id="teamFormSaveBtn">' + (m ? 'Guardar Cambios' : 'Agregar') + '</button>' +
+    '<button class="btn btn-outline admin-form-close">Cancelar</button>' +
+    '</div></div>';
+
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  var fileInput = document.getElementById('teamFormFile');
+  var urlInput = document.getElementById('teamFormUrl');
+  var preview = document.getElementById('teamFormPreview');
+
+  if (m && m.image) {
+    preview.classList.add('has-image');
+    preview.innerHTML = '<img src="' + escapeHtml(m.image) + '" alt="Preview" />';
+  }
+
+  fileInput.addEventListener('change', function () {
+    if (fileInput.files && fileInput.files[0]) {
+      fileToBase64(fileInput.files[0]).then(function (dataUrl) {
+        urlInput.value = dataUrl;
+        preview.classList.add('has-image');
+        preview.innerHTML = '<img src="' + dataUrl + '" alt="Preview" />';
+      });
+    }
+  });
+
+  document.getElementById('teamFormSaveBtn').addEventListener('click', function () {
+    var name = document.getElementById('teamFormName').value.trim();
+    var role = document.getElementById('teamFormRole').value.trim();
+    var desc = document.getElementById('teamFormDesc').value.trim();
+    var image = document.getElementById('teamFormUrl').value.trim();
+
+    if (!name) { showToast('El nombre es obligatorio', 'error'); return; }
+    if (!role) { showToast('El rol es obligatorio', 'error'); return; }
+    if (!desc) { showToast('La descripción es obligatoria', 'error'); return; }
+
+    if (m) {
+      m.name = name;
+      m.role = role;
+      m.description = desc;
+      if (image) m.image = image;
+      saveTeam();
+      showToast('"' + name + '" actualizado', 'success');
+    } else {
+      teamData.push({ id: teamNextId++, name: name, role: role, description: desc, image: image || '' });
+      saveTeam();
+      showToast('"' + name + '" agregado al equipo', 'success');
+    }
+
+    closeAdminForm();
+    renderAdminTeamList();
+    renderTeam();
+  });
+
+  modal.querySelectorAll('.admin-form-close').forEach(function (b) { b.addEventListener('click', closeAdminForm); });
+  modal.querySelector('.modal-backdrop').addEventListener('click', closeAdminForm);
+}
+
 // ========== MOBILE NAV ==========
 
 function setupMobileNav() {
@@ -846,6 +1215,8 @@ document.addEventListener('DOMContentLoaded', function () {
   loadTheme();
   loadConfig();
   loadMenu();
+  loadGallery();
+  loadTeam();
   applyConfig();
 
   if ('serviceWorker' in navigator) {
@@ -859,6 +1230,8 @@ document.addEventListener('DOMContentLoaded', function () {
     toggleTheme();
     showToast('Tema cambiado a ' + (document.documentElement.getAttribute('data-theme') === 'dark' ? 'oscuro' : 'claro'), 'success', 2000);
   });
+  renderGallery();
+  renderTeam();
   renderFilters();
   renderSort();
   renderSearch();

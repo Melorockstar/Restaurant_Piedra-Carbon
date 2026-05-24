@@ -625,6 +625,7 @@ body {
   justify-content: center;
   font-size: 2rem;
   color: var(--color-primary);
+  overflow: hidden;
 }
 
 .equipo-card h3 {
@@ -1255,9 +1256,22 @@ body {
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   padding: 4px;
-  max-width: 320px;
+  max-width: 100%;
+  width: fit-content;
   margin-left: auto;
   margin-right: auto;
+  overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+  .admin-tabs {
+    width: 100%;
+  }
+  .admin-tab {
+    font-size: 0.75rem;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
 }
 
 .admin-tab {
@@ -1381,6 +1395,116 @@ body {
   display: flex;
   gap: 12px;
   margin-top: 24px;
+}
+
+/* Admin List (Gallery / Team) */
+.admin-list {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-media-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: border-color 0.2s;
+}
+
+.admin-media-item:hover {
+  border-color: var(--color-primary);
+}
+
+.admin-media-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--color-surface-hover);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  color: var(--color-text-dim);
+  overflow: hidden;
+}
+
+.admin-media-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-media-thumb.team-avatar {
+  border-radius: 50%;
+}
+
+.admin-media-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-media-info h4 {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  margin-bottom: 2px;
+}
+
+.admin-media-info .media-sub {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.admin-media-info .media-desc {
+  font-size: 0.82rem;
+  color: var(--color-text-dim);
+  margin-top: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.admin-media-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+/* Upload preview */
+.upload-preview {
+  margin-top: 8px;
+  max-width: 160px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  display: none;
+}
+
+.upload-preview.has-image {
+  display: block;
+}
+
+.upload-preview img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  display: block;
+}
+
+.upload-preview-placeholder {
+  width: 100%;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface-hover);
+  color: var(--color-text-dim);
+  font-size: 0.82rem;
 }
 
 .settings-divider {
