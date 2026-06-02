@@ -1,0 +1,54 @@
+ESTRUCTURA DEL PROYECTO — Piedra y Carbón
+============================================
+
+Raíz: D:\Estudio\Proyectos\New Project
+
+├── .git/                     # Repositorio Git (oculto)
+├── .gitignore                # Archivos ignorados por Git
+│
+├── data/                     # Datos del servidor (creados en tiempo de ejecución)
+│   ├── auth.json             #   Hash de contraseña + secreto JWT
+│   ├── config.json           #   Configuración del restaurante
+│   ├── gallery.json          #   Galería de imágenes
+│   ├── menu.json             #   Menú de platos
+│   └── team.json             #   Equipo de trabajo
+│
+├── images/                   # Imágenes SVG de los platos
+│   ├── agua.svg
+│   ├── asado.svg
+│   ├── bifechorizo.svg
+│   ├── cerveza.svg
+│   ├── cesar.svg
+│   ├── choripan.svg
+│   ├── cordero.svg
+│   ├── empanadas.svg
+│   ├── entrana.svg
+│   ├── fetuccini.svg
+│   ├── flan.svg
+│   ├── limonada.svg
+│   ├── malbec.svg
+│   ├── matambre.svg
+│   ├── ojobife.svg
+│   ├── panqueques.svg
+│   ├── parrillada.svg
+│   ├── provoleta.svg
+│   ├── pulpo.svg
+│   ├── ravioles.svg
+│   ├── risotto.svg
+│   ├── salmon.svg
+│   ├── tiradito.svg
+│   ├── veggie.svg
+│   └── volcan.svg
+│
+├── node_modules/             # Dependencias de Node.js (generado por npm install)
+│
+├── index.html                # Página principal (estructura HTML)
+├── styles.css                # Estilos CSS completos
+├── script.js                 # Lógica JavaScript del frontend y admin
+├── server.js                 # Servidor backend (Express + API REST)
+├── sw.js                     # Service Worker (offline)
+│
+├── package.json              # Configuración de Node.js y dependencias
+├── package-lock.json         # Versiones exactas de dependencias
+│
+└── FICHA_TECNICA.md          # Documentación técnica de la aplicación
