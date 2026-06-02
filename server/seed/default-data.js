@@ -1,24 +1,4 @@
-const express = require('express');
-const cors = require('cors');
-const jwt = require('jsonwebtoken');
-const bcrypt = require('bcryptjs');
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
-
-const app = express();
-const PORT = process.env.PORT || 3000;
-const DATA_DIR = path.join(__dirname, 'data');
-
-app.use(cors());
-app.use(express.json({ limit: '50mb' }));
-app.use(express.static(__dirname));
-
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-
-// ---------- Default data (matches INITIAL_* in script.js) ----------
-
-const DEFAULT_MENU = [
+var DEFAULT_MENU = [
   { id: 1, name: 'Provoleta a la Parrilla', category: 'Entradas', description: 'Queso provolone fundido a la parrilla con orégano, tomates cherrys asados y un toque de chimichurri. Servido con pan casero tostado.', ingredients: ['Provolone', 'Tomates cherry', 'Orégano', 'Chimichurri', 'Pan casero'], price: 4800, image: 'images/provoleta.svg' },
   { id: 2, name: 'Empanadas de Carne', category: 'Entradas', description: 'Empanadas artesanales de carne cortada a cuchillo, huevo, aceitunas y pasas. Cocinadas en horno de barro.', ingredients: ['Carne', 'Huevo', 'Aceitunas', 'Pasas', 'Masa casera'], price: 3600, image: 'images/empanadas.svg' },
   { id: 3, name: 'Matambre a la Pizza', category: 'Entradas', description: 'Matambre tierno cubierto con salsa de tomate, mozzarella, jamón, morrones y aceitunas. Gratinado al horno.', ingredients: ['Matambre', 'Mozzarella', 'Jamón', 'Morrones', 'Aceitunas'], price: 6200, image: 'images/matambre.svg' },
@@ -46,7 +26,7 @@ const DEFAULT_MENU = [
   { id: 25, name: 'Cordero Patagónico', category: 'Carnes a la Parrilla', description: 'Cordero patagónico cocido a fuego lento por 8 horas, servido desmenuzado con puré de batata y reducción de vino tinto.', ingredients: ['Cordero patagónico', 'Puré de batata', 'Vino tinto', 'Romero', 'Ajo'], price: 12600, image: 'images/cordero.svg' }
 ];
 
-const DEFAULT_GALLERY = [
+var DEFAULT_GALLERY = [
   { id: 1, title: 'Nuestro Salón', image: '' },
   { id: 2, title: 'Parrilla', image: '' },
   { id: 3, title: 'Platos Especiales', image: '' },
@@ -55,14 +35,14 @@ const DEFAULT_GALLERY = [
   { id: 6, title: 'Postres', image: '' }
 ];
 
-const DEFAULT_TEAM = [
+var DEFAULT_TEAM = [
   { id: 1, name: 'Carlos Rodríguez', role: 'Chef Ejecutivo &amp; Fundador', description: 'Más de 30 años de experiencia en parrillas argentinas. Su pasión por el fuego es el alma del restaurante.', image: '' },
   { id: 2, name: 'María Rodríguez', role: 'Gerente General', description: 'Hija de Carlos, dirige la operación diaria con mano firme y calidez familiar.', image: '' },
   { id: 3, name: 'Pedro Martínez', role: 'Chef de Partida', description: 'Especialista en pastas caseras y salsas. Sus ravioles son leyenda en el barrio.', image: '' },
   { id: 4, name: 'Laura Gómez', role: 'Sommelier', description: 'Selecciona personalmente cada etiqueta de nuestra bodega. Maridajes perfectos.', image: '' }
 ];
 
-const DEFAULT_CONFIG = {
+var DEFAULT_CONFIG = {
   phone: '1234567890',
   telegramUser: 'piedraycarbon',
   phoneDisplay: '+1 (234) 567-890',
@@ -70,112 +50,4 @@ const DEFAULT_CONFIG = {
   mapsUrl: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3284.0168878894476!2d-58.38375908477044!3d-34.603738880459535!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4aa9f0a6da5edb%3A0x11bead4e234e558b!2sObelisco!5e0!3m2!1ses!2sar!4v1'
 };
 
-// ---------- Auth init ----------
-
-let AUTH = {};
-
-function initAuth() {
-  var authFile = path.join(DATA_DIR, 'auth.json');
-  try {
-    if (fs.existsSync(authFile)) {
-      AUTH = JSON.parse(fs.readFileSync(authFile, 'utf8'));
-      if (AUTH.passwordHash && AUTH.jwtSecret) return;
-    }
-  } catch (e) {}
-  var salt = bcrypt.genSaltSync(10);
-  AUTH = {
-    passwordHash: bcrypt.hashSync('admin123', salt),
-    jwtSecret: crypto.randomBytes(64).toString('hex')
-  };
-  fs.writeFileSync(authFile, JSON.stringify(AUTH, null, 2));
-}
-initAuth();
-
-// ---------- Helpers ----------
-
-function readJSON(filename, fallback) {
-  var fp = path.join(DATA_DIR, filename);
-  try {
-    if (fs.existsSync(fp)) return JSON.parse(fs.readFileSync(fp, 'utf8'));
-  } catch (e) { console.error('Error reading', filename, e); }
-  return fallback;
-}
-
-function writeJSON(filename, data) {
-  fs.writeFileSync(path.join(DATA_DIR, filename), JSON.stringify(data, null, 2), 'utf8');
-}
-
-function authMiddleware(req, res, next) {
-  var header = req.headers.authorization;
-  if (!header || !header.startsWith('Bearer ')) return res.status(401).json({ error: 'Token requerido' });
-  try {
-    var decoded = jwt.verify(header.slice(7), AUTH.jwtSecret);
-    req.user = decoded;
-    next();
-  } catch (e) {
-    return res.status(401).json({ error: 'Token inválido o expirado' });
-  }
-}
-
-// ---------- API Routes ----------
-
-app.get('/api/menu', function (req, res) {
-  res.json(readJSON('menu.json', DEFAULT_MENU));
-});
-
-app.get('/api/gallery', function (req, res) {
-  res.json(readJSON('gallery.json', DEFAULT_GALLERY));
-});
-
-app.get('/api/team', function (req, res) {
-  res.json(readJSON('team.json', DEFAULT_TEAM));
-});
-
-app.get('/api/config', function (req, res) {
-  res.json(readJSON('config.json', DEFAULT_CONFIG));
-});
-
-app.put('/api/menu', authMiddleware, function (req, res) {
-  writeJSON('menu.json', req.body);
-  res.json({ ok: true });
-});
-
-app.put('/api/gallery', authMiddleware, function (req, res) {
-  writeJSON('gallery.json', req.body);
-  res.json({ ok: true });
-});
-
-app.put('/api/team', authMiddleware, function (req, res) {
-  writeJSON('team.json', req.body);
-  res.json({ ok: true });
-});
-
-app.put('/api/config', authMiddleware, function (req, res) {
-  writeJSON('config.json', req.body);
-  res.json({ ok: true });
-});
-
-app.post('/api/auth/login', function (req, res) {
-  var password = req.body && req.body.password;
-  if (!password) return res.status(400).json({ error: 'Contraseña requerida' });
-  if (!bcrypt.compareSync(password, AUTH.passwordHash)) return res.status(401).json({ error: 'Contraseña incorrecta' });
-  var token = jwt.sign({ role: 'admin' }, AUTH.jwtSecret, { expiresIn: '7d' });
-  res.json({ token: token });
-});
-
-app.post('/api/auth/change-password', authMiddleware, function (req, res) {
-  var current = req.body && req.body.currentPassword;
-  var newPass = req.body && req.body.newPassword;
-  if (!current || !newPass) return res.status(400).json({ error: 'Contraseñas requeridas' });
-  if (!bcrypt.compareSync(current, AUTH.passwordHash)) return res.status(401).json({ error: 'Contraseña actual incorrecta' });
-  if (newPass.length < 6) return res.status(400).json({ error: 'Mínimo 6 caracteres' });
-  AUTH.passwordHash = bcrypt.hashSync(newPass, bcrypt.genSaltSync(10));
-  writeJSON('auth.json', AUTH);
-  res.json({ ok: true });
-});
-
-// ---------- Start ----------
-
-app.listen(PORT, function () {
-  console.log('Piedra y Carbón server running on http://localhost:' + PORT);
-});
+module.exports = { DEFAULT_MENU: DEFAULT_MENU, DEFAULT_GALLERY: DEFAULT_GALLERY, DEFAULT_TEAM: DEFAULT_TEAM, DEFAULT_CONFIG: DEFAULT_CONFIG };

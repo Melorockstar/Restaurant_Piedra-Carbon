@@ -2,10 +2,11 @@
   "name": "piedraycarbon",
   "version": "2.0.0",
   "description": "Restaurant website with admin panel and Node.js backend",
-  "main": "server.js",
+  "main": "server/index.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "postinstall": "node -e \"require('fs').mkdirSync(require('path').join(__dirname,'data'),{recursive:true})\""
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

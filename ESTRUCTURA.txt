@@ -40,12 +40,35 @@ Raíz: D:\Estudio\Proyectos\New Project
 │   ├── veggie.svg
 │   └── volcan.svg
 │
+├── js/                       # Módulos JavaScript del frontend
+│   ├── utils.js              #   Utilidades (escapeHtml, toast, compressImage, etc.)
+│   ├── idb.js                #   Wrapper de IndexedDB
+│   ├── api.js                #   Cliente API con JWT
+│   ├── config.js             #   Configuración, tema, login/logout
+│   ├── menu.js               #   Menú (CRUD, filtros, búsqueda, modal)
+│   ├── gallery.js            #   Galería (CRUD, render)
+│   ├── team.js               #   Equipo (CRUD, render)
+│   ├── admin.js              #   Panel de administración
+│   └── init.js               #   Entry point (DOMContentLoaded)
+│
+├── server/                   # Backend Node.js (Express + API REST)
+│   ├── index.js              #   Servidor Express (entry point)
+│   ├── middleware/
+│   │   └── auth.js           #   JWT + bcrypt, middleware de autenticación
+│   ├── routes/
+│   │   ├── helpers.js        #   readJSON / writeJSON para data/*.json
+│   │   ├── menu.js           #   GET /api/menu, PUT /api/menu
+│   │   ├── gallery.js        #   GET /api/gallery, PUT /api/gallery
+│   │   ├── team.js           #   GET /api/team, PUT /api/team
+│   │   ├── config.js         #   GET /api/config, PUT /api/config
+│   │   └── auth.js           #   POST /api/auth/login, /api/auth/change-password
+│   └── seed/
+│       └── default-data.js   #   Datos por defecto (menú, galería, equipo, config)
+│
 ├── node_modules/             # Dependencias de Node.js (generado por npm install)
 │
 ├── index.html                # Página principal (estructura HTML)
 ├── styles.css                # Estilos CSS completos
-├── script.js                 # Lógica JavaScript del frontend y admin
-├── server.js                 # Servidor backend (Express + API REST)
 ├── sw.js                     # Service Worker (offline)
 │
 ├── package.json              # Configuración de Node.js y dependencias
