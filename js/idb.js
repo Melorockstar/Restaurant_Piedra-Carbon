@@ -1,6 +1,6 @@
 function idbOpen() {
   return new Promise(function (resolve, reject) {
-    var req = indexedDB.open('piedraycarbon', 1);
+    var req = indexedDB.open('piedraycarbon', 2);
     req.onupgradeneeded = function (e) {
       var db = e.target.result;
       if (!db.objectStoreNames.contains('gallery')) db.createObjectStore('gallery');
