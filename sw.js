@@ -1,12 +1,21 @@
-const CACHE = 'piedraycarbon-v1';
+const CACHE = 'piedraycarbon-v2';
 const URLS = [
   '/',
   '/index.html',
   '/styles.css',
-  '/script.js',
+  '/js/utils.js',
+  '/js/idb.js',
+  '/js/api.js',
+  '/js/config.js',
+  '/js/menu.js',
+  '/js/gallery.js',
+  '/js/team.js',
+  '/js/admin.js',
+  '/js/init.js',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/webfonts/fa-solid-900.woff2',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/webfonts/fa-brands-400.woff2',
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
   'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap'
 ];
 
