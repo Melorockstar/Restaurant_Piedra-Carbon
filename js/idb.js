@@ -5,6 +5,8 @@ function idbOpen() {
       var db = e.target.result;
       if (!db.objectStoreNames.contains('gallery')) db.createObjectStore('gallery');
       if (!db.objectStoreNames.contains('team')) db.createObjectStore('team');
+      if (!db.objectStoreNames.contains('menu')) db.createObjectStore('menu');
+      if (!db.objectStoreNames.contains('config')) db.createObjectStore('config');
     };
     req.onsuccess = function (e) { resolve(e.target.result); };
     req.onerror = function () { reject(req.error); };

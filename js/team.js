@@ -1,5 +1,3 @@
-var TEAM_KEY = 'piedraycarbon_team';
-
 var INITIAL_TEAM = [
   { id: 1, name: 'Carlos Rodríguez', role: 'Chef Ejecutivo &amp; Fundador', description: 'Más de 30 años de experiencia en parrillas argentinas. Su pasión por el fuego es el alma del restaurante.', image: '' },
   { id: 2, name: 'María Rodríguez', role: 'Gerente General', description: 'Hija de Carlos, dirige la operación diaria con mano firme y calidez familiar.', image: '' },
@@ -24,17 +22,6 @@ function loadTeam() {
       if (data && Array.isArray(data) && data.length > 0) {
         teamData = data;
       } else {
-        var stored = localStorage.getItem(TEAM_KEY);
-        if (stored) {
-          try {
-            var parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              teamData = parsed;
-              localStorage.removeItem(TEAM_KEY);
-              return saveTeam();
-            }
-          } catch (e) {}
-        }
         teamData = JSON.parse(JSON.stringify(INITIAL_TEAM));
       }
       var maxId = teamData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
@@ -47,7 +34,9 @@ function loadTeam() {
 function saveTeam() {
   return idbPut('team', teamData).then(function () {
     if (getToken()) {
-      return apiFetch('PUT', '/api/team', teamData).catch(function () {});
+      return apiFetch('PUT', '/api/team', teamData).catch(function () {
+        showToast('No se pudo sincronizar el equipo con el servidor', 'warning', 4000);
+      });
     }
   }).catch(function () {
     showToast('Error al guardar el equipo', 'error', 5000);

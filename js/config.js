@@ -1,5 +1,4 @@
 var THEME_KEY = 'piedraycarbon_theme';
-var CONFIG_KEY = 'piedraycarbon_config';
 var AUTH_KEY = 'piedraycarbon_auth';
 var DEFAULT_PASSWORD = 'admin123';
 
@@ -29,29 +28,29 @@ function loadConfig() {
   return apiFetch('GET', '/api/config').then(function (data) {
     if (data && data.phone) {
       CONFIG = data;
-      localStorage.setItem(CONFIG_KEY, JSON.stringify(data));
-      return;
+      return idbPut('config', data);
     }
     throw new Error('invalid');
   }).catch(function () {
-    var stored = localStorage.getItem(CONFIG_KEY);
-    if (stored) {
-      try {
-        CONFIG = JSON.parse(stored);
+    return idbGet('config').then(function (data) {
+      if (data && data.phone) {
+        CONFIG = data;
         return;
-      } catch (e) {}
-    }
-    CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-    return saveConfig();
+      }
+      CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+      return saveConfig();
+    });
   });
 }
 
 function saveConfig() {
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(CONFIG));
-  if (getToken()) {
-    return apiFetch('PUT', '/api/config', CONFIG).catch(function () {});
-  }
-  return Promise.resolve();
+  return idbPut('config', CONFIG).then(function () {
+    if (getToken()) {
+      return apiFetch('PUT', '/api/config', CONFIG).catch(function () {
+        showToast('No se pudo sincronizar la configuración con el servidor', 'warning', 4000);
+      });
+    }
+  });
 }
 
 function applyConfig() {

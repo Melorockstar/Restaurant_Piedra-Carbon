@@ -1,5 +1,3 @@
-var GALLERY_KEY = 'piedraycarbon_gallery';
-
 var INITIAL_GALLERY = [
   { id: 1, title: 'Nuestro Salón', image: '' },
   { id: 2, title: 'Parrilla', image: '' },
@@ -26,17 +24,6 @@ function loadGallery() {
       if (data && Array.isArray(data) && data.length > 0) {
         galleryData = data;
       } else {
-        var stored = localStorage.getItem(GALLERY_KEY);
-        if (stored) {
-          try {
-            var parsed = JSON.parse(stored);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-              galleryData = parsed;
-              localStorage.removeItem(GALLERY_KEY);
-              return saveGallery();
-            }
-          } catch (e) {}
-        }
         galleryData = JSON.parse(JSON.stringify(INITIAL_GALLERY));
       }
       var maxId = galleryData.reduce(function (m, d) { return Math.max(m, d.id || 0); }, 0);
@@ -49,7 +36,9 @@ function loadGallery() {
 function saveGallery() {
   return idbPut('gallery', galleryData).then(function () {
     if (getToken()) {
-      return apiFetch('PUT', '/api/gallery', galleryData).catch(function () {});
+      return apiFetch('PUT', '/api/gallery', galleryData).catch(function () {
+        showToast('No se pudo sincronizar la galería con el servidor', 'warning', 4000);
+      });
     }
   }).catch(function () {
     showToast('Error al guardar la galería', 'error', 5000);

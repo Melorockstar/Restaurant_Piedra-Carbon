@@ -8,6 +8,7 @@ function setupAdmin() {
       showAdminPanel();
     }).catch(function () {
       if (passInput.value === getStoredPassword()) {
+        showToast('Servidor no disponible — los cambios se guardarán solo localmente', 'warning', 5000);
         showAdminPanel();
       } else {
         showToast('Contraseña incorrecta', 'error');
@@ -282,7 +283,7 @@ function setupSettingsForm() {
     if (newPass.length < 6) { showToast('La nueva contraseña debe tener al menos 6 caracteres', 'error'); return; }
     if (newPass !== confirm) { showToast('Las contraseñas no coinciden', 'error'); return; }
 
-    apiFetch('POST', '/api/auth/change-password', { currentPassword: current, newPassword: newPass }).then(function () {
+    apiFetch('POST', '/api/auth/change-password', { current: current, new: newPass }).then(function () {
       setStoredPassword(newPass);
       clearPassFields();
       showToast('Contraseña cambiada correctamente', 'success');

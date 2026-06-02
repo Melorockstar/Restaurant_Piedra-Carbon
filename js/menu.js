@@ -1,5 +1,3 @@
-var STORAGE_KEY = 'piedraycarbon_menu';
-
 var INITIAL_MENU = [
   { id: 1, name: 'Provoleta a la Parrilla', category: 'Entradas', description: 'Queso provolone fundido a la parrilla con orégano, tomates cherrys asados y un toque de chimichurri. Servido con pan casero tostado.', ingredients: ['Provolone', 'Tomates cherry', 'Orégano', 'Chimichurri', 'Pan casero'], price: 4800, image: 'images/provoleta.svg' },
   { id: 2, name: 'Empanadas de Carne', category: 'Entradas', description: 'Empanadas artesanales de carne cortada a cuchillo, huevo, aceitunas y pasas. Cocinadas en horno de barro.', ingredients: ['Carne', 'Huevo', 'Aceitunas', 'Pasas', 'Masa casera'], price: 3600, image: 'images/empanadas.svg' },
@@ -35,59 +33,38 @@ var searchQuery = '';
 var nextId = 26;
 var editingId = null;
 
-function validateMenuData(data) {
-  if (!Array.isArray(data)) return false;
-  for (var i = 0; i < data.length; i++) {
-    var d = data[i];
-    if (!d || typeof d !== 'object') return false;
-    if (!d.id || typeof d.name !== 'string' || !d.name) return false;
-    if (typeof d.price !== 'number' || d.price < 0) return false;
-    if (!d.category || !d.description) return false;
-    if (!Array.isArray(d.ingredients) || d.ingredients.length === 0) return false;
-  }
-  return true;
-}
-
 function loadMenu() {
   return apiFetch('GET', '/api/menu').then(function (data) {
     if (data && Array.isArray(data) && data.length > 0) {
       menuData = data;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-      var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
-      nextId = maxId + 1;
-      return;
+      return idbPut('menu', data).then(function () {
+        var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
+        nextId = maxId + 1;
+      });
     }
     throw new Error('invalid');
   }).catch(function () {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        var parsed = JSON.parse(stored);
-        if (validateMenuData(parsed)) {
-          menuData = parsed;
-          var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
-          nextId = maxId + 1;
-          return;
-        } else {
-          console.warn('Datos corruptos detectados, cargando menú inicial');
-          showToast('Los datos del menú estaban corruptos. Se ha restaurado el menú inicial.', 'warning');
-        }
-      } catch (e) {
-        console.warn('Error al parsear menú:', e);
-        showToast('Error al cargar los datos. Se ha restaurado el menú inicial.', 'warning');
+    return idbGet('menu').then(function (data) {
+      if (data && Array.isArray(data) && data.length > 0) {
+        menuData = data;
+      } else {
+        menuData = JSON.parse(JSON.stringify(INITIAL_MENU));
       }
-    }
-    menuData = JSON.parse(JSON.stringify(INITIAL_MENU));
-    return saveMenu();
+      var maxId = menuData.reduce(function (max, d) { return Math.max(max, d.id || 0); }, 0);
+      nextId = maxId + 1;
+      return saveMenu();
+    });
   });
 }
 
 function saveMenu() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(menuData));
-  if (getToken()) {
-    return apiFetch('PUT', '/api/menu', menuData).catch(function () {});
-  }
-  return Promise.resolve();
+  return idbPut('menu', menuData).then(function () {
+    if (getToken()) {
+      return apiFetch('PUT', '/api/menu', menuData).catch(function () {
+        showToast('No se pudo sincronizar con el servidor — cambios guardados solo localmente', 'warning', 4000);
+      });
+    }
+  });
 }
 
 function resetMenu() {
